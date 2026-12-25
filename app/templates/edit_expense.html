@@ -3,7 +3,7 @@
 <section class="card">
 <form method="post" class="split"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {% if locked %}
-  <p class="flash">{{ icon('circle-alert') }}<span>Someone has already paid back, so only the name can change. To change amounts, undo the settled shares first.</span></p>
+  <p class="flash">{{ icon('circle-alert') }}<span>Someone has already paid back or has left, so only the name can change. Undo any settled shares to change amounts.</span></p>
   <label>What was it for? <input name="description" maxlength="100" required value="{{ expense.description }}"></label>
 {% else %}
   {% include "_split.html" %}{% include "_people.html" %}

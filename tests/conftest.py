@@ -11,7 +11,7 @@ def app(tmp_path):
 
 def signup(client, user_id, **extra):
     data = {"user_id": user_id, "display_name": user_id.title(), "email": f"{user_id}@example.com",
-            "password": "password123", "confirm_password": "password123", **extra}
+            "password": "password123", "confirm_password": "password123", "agree": "yes", **extra}
     return client.post("/signup", data=data, follow_redirects=True)
 
 

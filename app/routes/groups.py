@@ -172,6 +172,6 @@ def settle_up(group_id: int) -> str:
     """Show cent balances and the fewest payments that clear them."""
     group = member_group(group_id)
     balances = compute_balances(models.unsettled_debts(group_id))
-    names = {m["id"]: m["display_name"] for m in models.members(group_id)}
+    names = {pk: models.user_by_id(pk)["display_name"] for pk in balances}
     return render_template("settle_up.html", group=group, names=names, balances=balances,
                            plan=settle_plan(balances))

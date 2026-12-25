@@ -4,7 +4,9 @@ CREATE TABLE IF NOT EXISTS users (
     display_name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    is_guest INTEGER NOT NULL DEFAULT 0           -- a name added by a group owner; cannot log in
+    is_guest INTEGER NOT NULL DEFAULT 0,          -- a name added by someone, or a deleted account
+    terms_accepted_at TEXT,                      -- when consent was given
+    terms_version TEXT
 );
 CREATE TABLE IF NOT EXISTS groups (
     id INTEGER PRIMARY KEY,

@@ -44,9 +44,14 @@ def add_expense(actor, group_id: int | None, description: str, amount: str, paid
 
 
 def is_locked(expense) -> bool:
-    """True once any cents were paid back: amounts may then no longer be edited."""
+    """True once cents were paid back, or someone on it has left: amounts are then fixed."""
+    shares = models.shares_for(expense["id"])
+    if expense["group_id"] is not None and not all(
+            models.is_member(expense["group_id"], user)
+            for user in [expense["paid_by"], *(s["user_id"] for s in shares)]):
+        return True
     return any(s["settled"] and s["share_cents"] and s["user_id"] != expense["paid_by"]
-               for s in models.shares_for(expense["id"]))
+               for s in shares)
 
 
 def edit_expense(actor, expense, description: str, amount: str = "", paid_by: int = 0,

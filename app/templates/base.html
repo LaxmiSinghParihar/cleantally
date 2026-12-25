@@ -22,6 +22,7 @@
   {{ nav('personal.index', 'arrow-left-right', 'One-on-one', here.startswith('personal.')) }}
   {% call nav('notifications.index', 'bell', 'Notifications', here.startswith('notifications.')) %}{% if unread %}<span class="badge">{{ unread }}</span>{% endif %}{% endcall %}
   {{ nav('groups.help_page', 'circle-help', 'How it works', here == 'groups.help_page') }}
+  {{ nav('account.index', 'user-round', 'Account', here == 'account.index') }}
   <div class="account">
     <p><strong>{{ g.user.display_name }}</strong><br><span class="muted small">@{{ g.user.user_id }}</span></p>
     <a href="{{ url_for('auth.logout') }}" title="Logout" aria-label="Logout">{{ icon('log-out') }}<span class="label">Logout</span></a>
@@ -34,6 +35,7 @@
   <p class="flash {{ category }}" role="alert">{{ icon('circle-alert' if category == 'error' else 'circle-check') }}<span>{{ message }}</span></p>
 {% endfor %}
 {% block content %}{% endblock %}
+<footer class="legal-links"><a href="{{ url_for('account.privacy') }}">Privacy</a><a href="{{ url_for('account.terms') }}">Terms</a><a href="{{ url_for('account.cookies') }}">Cookies</a></footer>
 </main>
 </div>
 {% endblock %}

@@ -350,3 +350,22 @@ label{margin-bottom:12px}
 .cols>div>*+*,.cols>aside>*+*{margin-top:16px}
 .cols>div>.card+.card,.cols>aside>.card+.card,.cols>div>.pair+.card{margin-top:16px}
 .cols.even>.card{margin:0}
+
+/* Clear edges on every box */
+:root{--edge:#86B795}
+@media (prefers-color-scheme:dark){:root{--edge:#43808A}}
+.card,.preview .card,.float,.pillnav,.links,.flash,.toast{border:1.5px solid var(--edge)}
+.tint-peach{border-top:5px solid var(--peach)}.tint-sage{border-top:5px solid var(--sage)}.tint-sun{border-top:5px solid var(--sun)}.tint-aqua{border-top:5px solid var(--aqua)}
+.note.new{border-color:var(--accent);border-width:2px}
+.flash.success{border-left:5px solid var(--sage)}.flash.error{border-left:5px solid var(--peach)}
+details.card:not([open]){border:0}
+.sidebar{border-right:1.5px solid var(--edge)}
+
+/* Policies and consent */
+.consent{display:flex;gap:4px;align-items:flex-start;font-weight:400;font-size:13px}
+.consent input{margin-top:3px;flex:none}
+main.solo:has(.legal){max-width:760px}
+.legal h2{margin:22px 0 6px}
+.legal p,.legal li{color:var(--ink-2)}
+.legal-links{display:flex;justify-content:center;gap:20px;padding:24px 0 8px;font-size:13px;color:var(--muted)}
+.danger,.danger:hover{background:var(--peach);border-color:var(--peach);color:var(--deep)}

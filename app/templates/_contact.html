@@ -1,0 +1,4 @@
+<h2>Contact and grievance officer</h2>
+<p>For privacy questions, requests or complaints, contact
+{% if config.CONTACT_EMAIL %}<b>{{ config.CONTACT_NAME or 'the grievance officer' }}</b> at <a href="mailto:{{ config.CONTACT_EMAIL }}">{{ config.CONTACT_EMAIL }}</a>.
+{% else %}<b>the person running this site</b>. Contact details have not been set up yet.{% endif %}</p>

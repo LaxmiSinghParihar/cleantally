@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block content %}
+<article class="card legal"><h1>Privacy Policy</h1><p>Last updated {{ updated }}.</p>
+<h2>What we collect</h2>
+<ul><li>Your user ID, display name and email address.</li>
+<li>Your password, stored only as a one-way hash. We never store the password itself.</li>
+<li>Groups you belong to, expenses, shares, payment status and notifications.</li>
+<li>When you accepted these terms, and which version.</li>
+<li>Names that users type for friends who have no account, with their shares.</li></ul>
+<p>CleanTally's database does not store your IP address or login times. The hosting provider that runs the site keeps server logs, which normally include IP addresses and request times.</p>
+<h2>Why we use it</h2>
+<p>To sign you in, split expenses, show who owes whom, and tell you about changes. We do not sell your data, show advertising or use analytics trackers. No payments are processed: marking something paid only records it.</p>
+<h2>Who can see it</h2>
+<ul><li>Members of a group see its members' display names, user IDs and expenses.</li>
+<li>The other person sees your one-on-one expenses with them.</li>
+<li>Anyone with a shared expense link sees that expense's title, names and amounts until sharing is stopped.</li>
+<li>Anyone with a group invite link can join and see the group.</li>
+<li>The hosting provider and the person running the site can access the stored data.</li>
+<li>If you choose the WhatsApp button, the link you are sharing is passed to WhatsApp.</li></ul>
+<h2>Storage and protection</h2>
+<p>Data is kept in a database on the hosting provider's server, which may be outside your country. Access needs a login, forms are protected against cross-site requests, and the public site should be served over HTTPS. No system is perfectly secure.</p>
+<h2>How long we keep it</h2>
+<p>Until you delete your account. Deleting it removes your user ID, name, email, password and notifications. Shared expense records remain under "Deleted user" so other people's balances stay correct. Text others typed, and notifications they already received, may still mention your old name. Backups may hold older copies until they are replaced.</p>
+<h2>Your choices and rights</h2>
+<p>On the Account page you can view and correct your details, download your data, or delete your account, which also withdraws your consent. If someone added your name without an account and you want it removed, contact us.</p>
+<h2>Children</h2><p>CleanTally is for people aged 18 or older.</p>
+<h2>Changes</h2><p>If this policy changes, the date above changes with it.</p>
+{% include "_contact.html" %}</article>
+{% endblock %}

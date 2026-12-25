@@ -24,6 +24,10 @@ HTML pages and form posts; there is no JSON API. Every POST needs `csrf_token`. 
 | POST | `/groups/<id>/people` | A member adds a person (`name`) |
 | POST | `/groups/<id>/people/<person_id>/remove` | Owner removes an added name |
 | GET | `/help` | Tutorial |
+| GET | `/privacy`, `/terms`, `/cookies` | Public policy pages |
+| GET, POST | `/account` | View and edit your details |
+| GET | `/account/export` | Download your data (JSON) |
+| POST | `/account/delete` | Delete your account (`password`) |
 | GET, POST | `/personal/` | `other`, `description`, `amount`, `paid_by` (`me`/`them`), `split_type`, `value_me`, `value_them` |
 | GET | `/notifications/` | List |
 | GET | `/notifications/latest?after=<id>` | New unread items as JSON, for pop-up alerts |

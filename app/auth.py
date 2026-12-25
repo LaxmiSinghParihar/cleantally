@@ -8,6 +8,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import models
 from .db import get_db
+from .services.account import TERMS_VERSION
 
 bp = Blueprint("auth", __name__)
 USER_ID_RE = re.compile(r"[a-z0-9_]{3,20}")
@@ -29,7 +30,8 @@ def login_required(view):
 @bp.before_app_request
 def load_user() -> None:
     pk = session.get("user")
-    g.user = models.user_by_id(pk) if pk else None
+    user = models.user_by_id(pk) if pk else None
+    g.user = None if user is None or user["is_guest"] else user  # deleted accounts are signed out
 
 
 def _signup_error(user_id: str, name: str, email: str, password: str, confirm: str) -> str | None:
@@ -62,10 +64,13 @@ def signup():
         name, email = f.get("display_name", "").strip(), f.get("email", "").strip().lower()
         password = f.get("password", "")
         error = _signup_error(user_id, name, email, password, f.get("confirm_password", ""))
+        if not error and f.get("agree") != "yes":
+            error = "Please accept the Terms of Service and Privacy Policy to continue."
         if not error:
             try:
                 with get_db():
-                    models.create_user(user_id, name, email, generate_password_hash(password))
+                    pk = models.create_user(user_id, name, email, generate_password_hash(password))
+                    models.record_consent(pk, TERMS_VERSION)
             except sqlite3.IntegrityError:
                 error = "That user ID or email is already registered."
         if not error:

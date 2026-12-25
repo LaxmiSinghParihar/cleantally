@@ -31,6 +31,8 @@ NEW_COLUMNS = [
     ("expenses", "share_token", "TEXT"),
     ("expense_shares", "input_value", "TEXT"),
     ("notifications", "kind", "TEXT"),
+    ("users", "terms_accepted_at", "TEXT"),
+    ("users", "terms_version", "TEXT"),
     ("notifications", "title", "TEXT"),
     ("notifications", "group_id", "INTEGER REFERENCES groups(id)"),
 ]

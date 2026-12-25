@@ -7,7 +7,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import auth, db
 from .icons import avatar, icon
-from .routes import expenses, groups, notifications, personal
+from .routes import account, expenses, groups, notifications, personal
 from .services.splits import format_money
 
 
@@ -24,6 +24,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
         CSRF_ENABLED=True,
+        CONTACT_NAME=os.environ.get("CONTACT_NAME", ""),
+        CONTACT_EMAIL=os.environ.get("CONTACT_EMAIL", ""),
     )
     app.config.update(test_config or {})
     if not app.config["SECRET_KEY"]:
@@ -43,6 +45,6 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
     db.init_app(app)
     app.register_blueprint(auth.bp)
-    for module in (groups, expenses, personal, notifications):
+    for module in (groups, expenses, personal, notifications, account):
         app.register_blueprint(module.bp)
     return app

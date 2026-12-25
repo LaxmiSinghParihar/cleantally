@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<header class="page-head"><div><h1>Your account</h1><p>See, change, download or delete your data.</p></div></header>
+<div class="cols even">
+<section class="card tint-aqua"><h2>Your details</h2>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>User ID <input value="{{ g.user.user_id }}" disabled></label>
+<label>Display name <input name="display_name" required maxlength="50" value="{{ g.user.display_name }}"></label>
+<label>Email <input type="email" name="email" required value="{{ g.user.email }}"></label>
+<button class="primary">Save changes</button></form></section>
+<div>
+<section class="card tint-sage"><h2>Your data</h2>
+<p class="lead">{% if g.user.terms_accepted_at %}You accepted the terms on {{ g.user.terms_accepted_at[:10] }}.{% endif %} Download everything stored about you.</p>
+<a class="button" href="{{ url_for('account.export') }}">Download my data</a></section>
+<section class="card tint-peach"><h2>Delete account</h2>
+<p class="lead">This cannot be undone. It removes your details and withdraws your consent. Shared expenses stay under "Deleted user", including any unpaid amounts.</p>
+<form method="post" action="{{ url_for('account.delete') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Enter your password to confirm <input type="password" name="password" required autocomplete="current-password"></label>
+<button class="danger">Delete my account</button></form></section>
+</div></div>
+{% endblock %}

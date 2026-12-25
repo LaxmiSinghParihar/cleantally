@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0] - 2026-12-25
+### Added
+- Privacy Policy, Terms of Service and Cookie Policy; consent checkbox at sign-up
+- Account page: edit details, download data, delete account
+### Changed
+- Stronger borders around boxes
+
 ## [1.7.0] - 2026-12-25
 ### Changed
 - Tropical jade palette for light and dark modes

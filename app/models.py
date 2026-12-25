@@ -46,6 +46,32 @@ def login_user(identifier: str):
     return _one(f"SELECT * FROM users WHERE {column} = ? AND is_guest = 0", identifier)
 
 
+def record_consent(user: int, version: str) -> None:
+    _run("UPDATE users SET terms_accepted_at = CURRENT_TIMESTAMP, terms_version = ? WHERE id = ?",
+         version, user)
+
+
+def update_user(user: int, display_name: str, email: str) -> None:
+    _run("UPDATE users SET display_name = ?, email = ? WHERE id = ?", display_name, email, user)
+
+
+def erase_user(user: int, handle: str) -> None:
+    """Remove identity and notifications; the row remains so shared records stay whole."""
+    _run("UPDATE users SET user_id = ?, display_name = 'Deleted user', email = ?, password_hash = '!', "
+         "is_guest = 1, terms_accepted_at = NULL, terms_version = NULL WHERE id = ?",
+         handle, f"{handle}@deleted.invalid", user)
+    _run("DELETE FROM notifications WHERE user_id = ?", user)
+
+
+def expenses_involving(user: int) -> list[sqlite3.Row]:
+    """Expenses the user paid or shares; amounts are integer cents."""
+    return _all("SELECT e.description, e.amount_cents, e.created_at, p.display_name AS payer, "
+                "g.name AS group_name, s.share_cents, s.settled FROM expenses e "
+                "JOIN users p ON p.id = e.paid_by LEFT JOIN groups g ON g.id = e.group_id "
+                "LEFT JOIN expense_shares s ON s.expense_id = e.id AND s.user_id = ? "
+                "WHERE e.paid_by = ? OR s.user_id IS NOT NULL ORDER BY e.id", user, user)
+
+
 # Groups
 def create_group(name: str, invite_code: str, owner: int) -> int:
     return _run("INSERT INTO groups (name, invite_code, owner_id) VALUES (?,?,?)",

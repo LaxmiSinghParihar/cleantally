@@ -8,6 +8,7 @@
   <label>Email <input type="email" name="email" required value="{{ request.form.email }}"></label>
   <label>Password, at least 8 characters <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
   <label>Confirm password <input type="password" name="confirm_password" required autocomplete="new-password"></label>
+  <label class="consent"><input type="checkbox" name="agree" value="yes" required> <span>I am 18 or older and I agree to the <a href="{{ url_for('account.terms') }}" target="_blank">Terms of Service</a> and <a href="{{ url_for('account.privacy') }}" target="_blank">Privacy Policy</a>.</span></label>
   <button class="primary wide">Create account</button>
 </form>
 </section>
