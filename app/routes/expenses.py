@@ -127,7 +127,7 @@ def public_bill(token: str) -> Response:
         abort(404)
     page = render_template("public_bill.html", expense=expense,
                            shares=models.shares_for(expense["id"]))
-    return Response(page, headers={"Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex",
+    return Response(page, mimetype="text/html", headers={"Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex",
                                    "Cache-Control": "no-store"})
 
 

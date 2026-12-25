@@ -107,6 +107,7 @@ def test_public_bill_link(app, alice, bob):
     with app.app_context():
         token = models.expense_by_id(1)["share_token"]
     page = app.test_client().get(f"/bill/{token}")
+    assert page.mimetype == "text/html"  # not shown as source code
     assert b"Dinner" in page.data and b"example.com" not in page.data and b"@bob" not in page.data
     post(alice, "/expenses/1/share?stop=1")
     assert app.test_client().get(f"/bill/{token}").status_code == 404
