@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ group.name }}</h1>
+<p>Invite code: <code>{{ group.invite_code }}</code></p>
+<p>Members: {% for m in members %}{{ m.display_name }} (@{{ m.user_id }}){{ ", " if not loop.last }}{% endfor %}</p>
+<p><a class="button" href="{{ url_for('groups.settle_up', group_id=group.id) }}">Settle up</a></p>
+<form method="post" action="{{ url_for('groups.leave', group_id=group.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Leave group</button></form>
+<h2>Add an expense</h2>
+<form method="post" action="{{ url_for('expenses.add', group_id=group.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_split.html" %}
+  <label>Paid by <select name="paid_by">{% for m in members %}<option value="{{ m.id }}" {{ 'selected' if m.id == g.user.id }}>{{ m.display_name }}</option>{% endfor %}</select></label>
+  <fieldset><legend>Participants (the value is a percent or an amount; leave blank for equal)</legend>
+  {% for m in members %}
+    <div class="row"><label><input type="checkbox" name="participants" value="{{ m.id }}" checked> {{ m.display_name }}</label>
+    <input name="value_{{ m.id }}" inputmode="decimal" aria-label="Value for {{ m.display_name }}"></div>
+  {% endfor %}
+  </fieldset>
+  <button>Add expense</button>
+</form>
+<h2>Expenses</h2>
+{% include "_expenses.html" %}
+{% endblock %}

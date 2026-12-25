@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<h1>One-on-one expenses</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Other person's user ID <input name="other" required></label>
+  {% include "_split.html" %}
+  <label>Paid by <select name="paid_by"><option value="me">Me</option><option value="them">The other person</option></select></label>
+  <label>My percent or amount (not needed for equal) <input name="value_me" inputmode="decimal"></label>
+  <label>Their percent or amount <input name="value_them" inputmode="decimal"></label>
+  <button>Add expense</button>
+</form>
+<h2>History</h2>
+{% include "_expenses.html" %}
+{% endblock %}

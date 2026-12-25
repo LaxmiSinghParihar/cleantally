@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1>Notifications ({{ unread }} unread)</h1>
+{% if unread %}<form method="post" action="{{ url_for('notifications.read_all') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Mark all as read</button></form>{% endif %}
+<ul>{% for n in items %}
+<li class="{{ '' if n.is_read else 'new' }}">{{ n.message }} <span class="muted">{{ n.created_at }} UTC</span>
+{% if not n.is_read %}<form method="post" action="{{ url_for('notifications.read', notification_id=n.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Mark as read</button></form>{% endif %}</li>
+{% else %}<li class="muted">Nothing yet.</li>{% endfor %}</ul>
+{% endblock %}

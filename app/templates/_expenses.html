@@ -1,0 +1,16 @@
+{% for expense, shares in expenses %}
+<article>
+  <h3>{{ expense.description }} <span>{{ expense.amount_cents|money }}</span></h3>
+  <p class="muted">{{ expense.payer }} paid · {{ expense.split_type }} split</p>
+  <ul>
+  {% for share in shares %}
+    <li>{{ share.display_name }}: {{ share.share_cents|money }}
+    {% if share.settled %}<em>{{ 'paid' if share.user_id == expense.paid_by else 'settled' }}</em>
+    {% elif g.user.id in (share.user_id, expense.paid_by) %}
+      <form method="post" action="{{ url_for('expenses.settle', share_id=share.id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Settle</button></form>
+    {% else %}<em>unsettled</em>{% endif %}</li>
+  {% endfor %}
+  </ul>
+</article>
+{% else %}<p class="muted">No expenses yet.</p>{% endfor %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<h1>Settle up: {{ group.name }}</h1>
+<h2>Balances</h2>
+<ul>{% for user, cents in balances.items() %}<li>{{ names[user] }} {{ 'is owed' if cents > 0 else 'owes' }} {{ cents|abs|money }}</li>{% else %}<li>Everyone is settled up.</li>{% endfor %}</ul>
+{% if plan %}
+<h2>Fewest payments to clear all debts</h2>
+<ol>{% for debtor, creditor, cents in plan %}<li>{{ names[debtor] }} pays {{ names[creditor] }} <strong>{{ cents|money }}</strong></li>{% endfor %}</ol>
+<p class="muted">After paying, mark the shares as settled on the group page.</p>
+{% endif %}
+<p><a href="{{ url_for('groups.detail', group_id=group.id) }}">Back to group</a></p>
+{% endblock %}

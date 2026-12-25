@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<h1>Sign up</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>User ID <input name="user_id" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" title="Letters, digits and underscores" autocomplete="username" value="{{ request.form.user_id }}"></label>
+  <label>Display name <input name="display_name" required maxlength="50" value="{{ request.form.display_name }}"></label>
+  <label>Email <input type="email" name="email" required value="{{ request.form.email }}"></label>
+  <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <label>Confirm password <input type="password" name="confirm_password" required autocomplete="new-password"></label>
+  <button>Create account</button>
+</form>
+<p>Have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endblock %}
