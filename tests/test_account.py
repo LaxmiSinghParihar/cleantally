@@ -19,6 +19,7 @@ def test_policies_are_public(app):
     for url, text in [("/privacy", b"Privacy Policy"), ("/terms", b"Terms of Service"),
                       ("/cookies", b"Cookie Policy")]:
         assert text in app.test_client().get(url).data
+    assert b"privacy@example.com" in app.test_client().get("/privacy").data
 
 
 def test_edit_export_and_delete(app, alice, bob):

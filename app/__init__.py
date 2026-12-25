@@ -24,8 +24,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
         CSRF_ENABLED=True,
-        CONTACT_NAME=os.environ.get("CONTACT_NAME", ""),
-        CONTACT_EMAIL=os.environ.get("CONTACT_EMAIL", ""),
+        CONTACT_NAME=os.environ.get("CONTACT_NAME") or "CleanTally team",
+        CONTACT_EMAIL=os.environ.get("CONTACT_EMAIL") or "privacy@example.com",
     )
     app.config.update(test_config or {})
     if not app.config["SECRET_KEY"]:

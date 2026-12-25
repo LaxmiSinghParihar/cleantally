@@ -24,8 +24,6 @@ Dashboards change over time; check each host's current documentation if a step d
    os.environ["SECRET_KEY"] = "paste-your-key"
    os.environ["DATABASE_PATH"] = "/home/YOURNAME/cleantally/cleantally.db"
    os.environ["SESSION_COOKIE_SECURE"] = "1"
-   os.environ["CONTACT_NAME"] = "Grievance officer name"
-   os.environ["CONTACT_EMAIL"] = "public-contact@example.com"
    from app import create_app
    application = create_app()
    ```
