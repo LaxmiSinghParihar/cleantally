@@ -13,6 +13,6 @@
 </li>{% endfor %}</ul>
 {% else %}
 <section class="card empty">{{ icon('bell') }}<h2>Nothing new</h2><p>Payments, expenses and group updates will appear here.</p>
-<a class="button primary" href="{{ url_for('groups.index') }}">Go to groups</a></section>
+<a class="button primary" href="{{ url_for('groups.group_list') }}">Go to groups</a></section>
 {% endfor %}
 {% endblock %}

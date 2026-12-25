@@ -5,6 +5,7 @@ from flask import (Blueprint, abort, flash, g, redirect, render_template, reques
 from .. import models
 from ..auth import login_required
 from ..services import groups as service
+from ..services.dashboard import dashboard
 from ..services.balances import compute_balances, settle_plan, trip_summary
 from ..services.splits import split_equal
 
@@ -34,9 +35,16 @@ def example_trip() -> dict:
 
 @bp.route("/")
 def index():
-    """Home page for visitors; the group list once logged in."""
+    """Landing page for visitors; the dashboard once logged in."""
     if g.user is None:
         return render_template("landing.html", trip=example_trip())
+    return render_template("home.html", **dashboard(g.user["id"]))
+
+
+@bp.route("/groups")
+@login_required
+def group_list():
+    """All of the user's groups."""
     cards = service.overview(g.user["id"])
     return render_template("groups.html", groups=cards,
                            owed=sum(c["balance"] for c in cards if c["balance"] > 0),
@@ -50,7 +58,7 @@ def create():
         group_id = service.create_group(request.form.get("name", ""), g.user["id"])
     except ValueError as error:
         flash(str(error), "error")
-        return redirect(url_for("groups.index"))
+        return redirect(url_for("groups.group_list"))
     flash("Group created.", "success")
     return redirect(url_for("groups.detail", group_id=group_id))
 
@@ -87,7 +95,7 @@ def invite(code: str):
     group = models.group_by_code(code)
     if not group:
         flash("That invite link is not valid.", "error")
-        return redirect(url_for("groups.index"))
+        return redirect(url_for("groups.group_list"))
     if models.is_member(group["id"], g.user["id"]):
         return redirect(url_for("groups.detail", group_id=group["id"]))
     if request.method == "POST":
@@ -102,7 +110,7 @@ def join_with(code: str, claim: int | None = None):
         group_id = service.join_group(code, g.user["id"], claim)
     except ValueError as error:
         flash(str(error), "error")
-        return redirect(url_for("groups.index"))
+        return redirect(url_for("groups.group_list"))
     flash("You joined the group.", "success")
     return redirect(url_for("groups.detail", group_id=group_id))
 
@@ -156,7 +164,7 @@ def leave(group_id: int):
         flash(str(error), "error")
         return redirect(url_for("groups.detail", group_id=group_id))
     flash("You left the group.", "success")
-    return redirect(url_for("groups.index"))
+    return redirect(url_for("groups.group_list"))
 
 
 @bp.route("/groups/<int:group_id>/settle-up")

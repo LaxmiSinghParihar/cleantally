@@ -87,7 +87,7 @@ def login():
             session["user"] = user["id"]
             if code:
                 return redirect(url_for("groups.invite", code=code))
-            return redirect(url_for("groups.index"))
+            return redirect(url_for("groups.group_list"))
         flash(LOGIN_ERROR, "error")
     return render_template("login.html")
 

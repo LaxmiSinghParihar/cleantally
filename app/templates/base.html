@@ -15,9 +15,10 @@
 <div class="{{ 'shell' if g.user }}" {% if g.user %}data-feed="{{ url_for('notifications.latest') }}" data-user="{{ g.user.id }}" data-inbox="{{ url_for('notifications.index') }}"{% endif %}>
 {% if g.user %}
 <nav class="sidebar" aria-label="Main">
-  <span class="brand">{{ icon('tally-5') }} CleanTally</span>
+  <a class="brand" href="{{ url_for('groups.index') }}" title="Home">{{ icon('tally-5') }} CleanTally</a>
   {% set here = request.endpoint or '' %}
-  {{ nav('groups.index', 'users', 'Groups', here in ('groups.index', 'groups.detail', 'groups.settle_up')) }}
+  {{ nav('groups.index', 'house', 'Home', here == 'groups.index') }}
+  {{ nav('groups.group_list', 'users', 'Groups', here in ('groups.group_list', 'groups.detail', 'groups.settle_up')) }}
   {{ nav('personal.index', 'arrow-left-right', 'One-on-one', here.startswith('personal.')) }}
   {% call nav('notifications.index', 'bell', 'Notifications', here.startswith('notifications.')) %}{% if unread %}<span class="badge">{{ unread }}</span>{% endif %}{% endcall %}
   {{ nav('groups.help_page', 'circle-help', 'How it works', here == 'groups.help_page') }}
@@ -28,7 +29,7 @@
 </nav>
 {% endif %}
 <main class="{{ 'solo' if not g.user }}">
-{% if not g.user %}<span class="brand">{{ icon('tally-5') }} CleanTally</span>{% endif %}
+{% if not g.user %}<a class="brand" href="{{ url_for('groups.index') }}">{{ icon('tally-5') }} CleanTally</a>{% endif %}
 {% for category, message in get_flashed_messages(with_categories=true) %}
   <p class="flash {{ category }}" role="alert">{{ icon('circle-alert' if category == 'error' else 'circle-check') }}<span>{{ message }}</span></p>
 {% endfor %}

@@ -7,7 +7,8 @@ HTML pages and form posts; there is no JSON API. Every POST needs `csrf_token`. 
 | GET, POST | `/signup` | `user_id`, `display_name`, `email`, `password`, `confirm_password` |
 | GET, POST | `/login` | `user_id` (ID or email), `password` |
 | GET | `/logout` | Log out |
-| GET | `/` | Public home page when logged out, your groups when logged in |
+| GET | `/` | Public home page when logged out, your dashboard when logged in |
+| GET | `/groups` | Your groups |
 | POST | `/groups` | Create (`name`) |
 | POST | `/groups/join` | Join (`code`) |
 | GET | `/groups/<id>` | Group page (members only) |

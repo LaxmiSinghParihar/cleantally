@@ -4,7 +4,7 @@
 <div class="landing">
 <header class="hero">
   <nav class="pillnav" aria-label="Main">
-    <span class="brand">{{ icon('tally-5') }} CleanTally</span>
+    <a class="brand" href="{{ url_for('groups.index') }}">{{ icon('tally-5') }} CleanTally</a>
     <span class="navlinks"><a href="#example">Example</a><a href="#how">How it works</a><a href="#features">Features</a></span>
     <span class="actions"><a class="button quiet" href="{{ url_for('auth.login') }}">Log in</a><a class="button primary" href="{{ url_for('auth.signup') }}">Sign up</a></span>
   </nav>

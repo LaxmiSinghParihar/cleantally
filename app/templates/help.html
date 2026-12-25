@@ -1,12 +1,16 @@
-{% extends "base.html" %}{% block content %}
-<header class="page-head"><div><h1>How it works</h1><p>From a new group to everyone paid.</p></div></header>
-<ol class="steps">
-<li><div><h2>Start a group</h2><p>On <a href="{{ url_for('groups.index') }}">Groups</a>, choose New group and give it a name. You become its owner.</p></div></li>
-<li><div><h2>Bring people in</h2><p>Send the invite link, or type names straight onto an expense. Joining changes nothing. A friend who joins later can take over the name you typed for them.</p></div></li>
-<li><div><h2>Add expenses</h2><p>Anyone in the group can add one, and everyone sees it. Split it equally, by percentages that total 100, or by exact amounts that match the total.</p></div></li>
-<li><div><h2>Share one expense</h2><p>Choose Share link under it. Anyone with that link can see its names and amounts without logging in. Stop sharing turns the link off.</p></div></li>
-<li><div><h2>Fix a mistake</h2><p>Choose Edit. If someone has already paid back, undo that first to change amounts.</p></div></li>
-<li><div><h2>Pay each other back</h2><p>Settle up lists who should pay whom. After paying, choose I've paid next to your share. The person who covered the expense can also mark or undo it.</p></div></li>
-<li><div><h2>Just the two of you</h2><p>Use <a href="{{ url_for('personal.index') }}">One-on-one</a> with the other person's user ID.</p></div></li>
+{% extends "base.html" %}{% from "_art.html" import art %}{% block content %}
+<header class="banner welcome"><h1>How it works</h1><p>Seven pictures, from a new group to everyone paid.</p></header>
+<ol class="guide">
+{% for pic, title, text in [
+ ('group', 'Start a group', 'Choose New group and give it a name. You become its owner.'),
+ ('invite', 'Bring people in', 'Send the invite link, or type names straight onto an expense. A friend who joins later can take over the name you typed.'),
+ ('add', 'Add expenses', 'Anyone in the group can add one. Split equally, by percentages that total 100, or by exact amounts that match the total.'),
+ ('share', 'Share one expense', 'Choose Share link. Anyone with it can see that expense without logging in. Stop sharing turns it off.'),
+ ('edit', 'Fix a mistake', 'Choose Edit. If someone has already paid back, undo that first to change amounts.'),
+ ('pay', 'Pay each other back', 'Settle up lists who should pay whom. After paying, choose I\'ve paid next to your share.'),
+ ('duo', 'Just the two of you', 'Use One-on-one with the other person\'s user ID.')] %}
+<li class="card">{{ art(pic, title) }}<div><span class="step">Step {{ loop.index }}</span><h2>{{ title }}</h2><p>{{ text }}</p></div></li>
+{% endfor %}
 </ol>
+<p class="actions"><a class="button primary" href="{{ url_for('groups.group_list') }}">Go to your groups</a></p>
 {% endblock %}

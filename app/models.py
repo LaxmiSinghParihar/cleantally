@@ -172,6 +172,17 @@ def mark_settled(share_id: int) -> bool:
     return _run("UPDATE expense_shares SET settled = 1 WHERE id = ? AND settled = 0", share_id).rowcount == 1
 
 
+def open_shares(user: int) -> list[sqlite3.Row]:
+    """Unpaid cent shares where the user owes or is owed, in groups and one-on-one."""
+    return _all("SELECT s.id, s.user_id, s.share_cents, e.paid_by, e.description, e.group_id, "
+                "d.display_name AS debtor, p.display_name AS payer, g.name AS group_name "
+                "FROM expense_shares s JOIN expenses e ON e.id = s.expense_id "
+                "JOIN users d ON d.id = s.user_id JOIN users p ON p.id = e.paid_by "
+                "LEFT JOIN groups g ON g.id = e.group_id "
+                "WHERE s.settled = 0 AND s.user_id != e.paid_by AND (s.user_id = ? OR e.paid_by = ?) "
+                "ORDER BY e.id DESC", user, user)
+
+
 def reopen_share(share_id: int) -> bool:
     """Mark a settled cent share as unpaid again."""
     return _run("UPDATE expense_shares SET settled = 0 WHERE id = ? AND settled = 1", share_id).rowcount == 1

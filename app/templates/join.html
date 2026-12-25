@@ -7,5 +7,5 @@
 {% for person in guests %}<label><input type="radio" name="claim" value="{{ person.id }}"> Yes, I'm {{ person.display_name }}</label>{% endfor %}
 <p class="muted small">Choose a name only if it is really you. Its expenses become yours, and the group is told.</p></fieldset>{% endif %}
 <button class="primary wide">Join group</button></form></section>
-<p class="foot"><a href="{{ url_for('groups.index') }}">Not now</a></p>
+<p class="foot"><a href="{{ url_for('groups.group_list') }}">Not now</a></p>
 {% endblock %}

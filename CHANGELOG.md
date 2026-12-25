@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.0] - 2026-12-25
+### Added
+- Home dashboard (click the logo): balances, payments due, spending by group, activity
+- Illustrated "How it works" guide
+
 ## [1.5.0] - 2026-12-25
 ### Changed
 - Personal notifications (what you owe, got and paid), group updates and pop-up alerts while the app is open

@@ -144,3 +144,15 @@ def test_notifications_are_personal(app, alice, bob):
     assert b"You paid 30.00 for Dinner. You get back 15.00." in mine
     assert b"New group: Trip" in mine and b"Bob joined." in mine
     assert b"Alice paid 30.00" not in mine  # each person only sees their own wording
+
+
+def test_dashboard_covers_groups_and_one_on_one(app, alice, bob):
+    make_group(app, alice, bob)
+    post(alice, "/groups/1/expenses", BILL)
+    post(bob, "/personal/", {"other": "alice", "description": "Coffee", "amount": "8",
+                             "paid_by": "me", "split_type": "equal"})
+    home = alice.get("/").data
+    assert b"+11.00" in home and b"Dinner, Trip" in home and b"Coffee, one-on-one" in home
+    assert b"Spending by group" in home
+    assert b"Trip" in alice.get("/groups").data
+    assert app.test_client().get("/groups").headers["Location"].endswith("/login")
