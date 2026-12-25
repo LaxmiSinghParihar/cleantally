@@ -4,14 +4,14 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
     const input = button.parentElement.querySelector("input");
     input.select();
     try { await navigator.clipboard.writeText(input.value); } catch { document.execCommand("copy"); }
-    button.textContent = "Copied ✓";
+    button.querySelector("span").textContent = "Copied";
   });
 });
 
 // Show value boxes only when needed, with a running total. The server still validates.
 document.querySelectorAll("form.split").forEach((form) => {
   const type = form.querySelector("[name=split_type]");
-  if (!type) return;
+  if (!type || !form.querySelector(".hint")) return;
   const update = () => {
     const equal = type.value === "equal";
     let sum = 0;

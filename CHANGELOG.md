@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.0] - 2026-12-25
+### Changed
+- Redesigned interface: sidebar navigation, warm neutral light and dark themes, bundled Inter font and Lucide icons, calmer wording
+
 ## [1.2.0] - 2026-12-25
 ### Added
 - Any member can add names and shares while adding a bill

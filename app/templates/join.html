@@ -1,10 +1,11 @@
 {% extends "base.html" %}{% block content %}
-<section class="card narrow"><h1>Join “{{ group.name }}”?</h1>
+<section class="card"><h1>Join {{ group.name }}</h1>
+<p class="lead">You will see the group's expenses. Joining changes none of them.</p>
 <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {% if guests %}<fieldset><legend>Is one of these names you?</legend>
-<label><input type="radio" name="claim" value="" checked> No, I'm new (no bill changes)</label>
+<label><input type="radio" name="claim" value="" checked> No, I'm new</label>
 {% for person in guests %}<label><input type="radio" name="claim" value="{{ person.id }}"> Yes, I'm {{ person.display_name }}</label>{% endfor %}
-<p class="muted small">Pick a name only if it is really you: its bills become yours. The group is told.</p></fieldset>{% endif %}
-<button class="wide">Join group</button></form>
-<p><a href="{{ url_for('groups.index') }}">No thanks</a></p></section>
+<p class="muted small">Choose a name only if it is really you. Its expenses become yours, and the group is told.</p></fieldset>{% endif %}
+<button class="primary wide">Join group</button></form></section>
+<p class="foot"><a href="{{ url_for('groups.index') }}">Not now</a></p>
 {% endblock %}

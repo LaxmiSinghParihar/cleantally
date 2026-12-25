@@ -1,13 +1,20 @@
 {% extends "base.html" %}{% block content %}
-<h1>One-on-one expenses</h1>
-<section class="card"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Other person's user ID <input name="other" required></label>
+<header class="page-head"><div><h1>One-on-one</h1><p>Expenses between you and one other person.</p></div></header>
+{% macro composer() %}
+<form method="post" class="split"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Their user ID <input name="other" required></label>
   {% include "_split.html" %}
   <label>Paid by <select name="paid_by"><option value="me">Me</option><option value="them">The other person</option></select></label>
-  <label>My percent or amount (not needed for equal) <input name="value_me" inputmode="decimal"></label>
+  <label>My percent or amount (leave blank if equal) <input name="value_me" inputmode="decimal"></label>
   <label>Their percent or amount <input name="value_them" inputmode="decimal"></label>
-  <button>Add expense</button>
-</form></section>
-<h2>History</h2>
-{% include "_expenses.html" %}
+  <button class="primary wide">Save expense</button>
+</form>
+{% endmacro %}
+{% if expenses %}
+<details class="card"><summary class="button primary">{{ icon('plus') }} Add expense</summary>{{ composer() }}</details>
+<div class="expenses">{% include "_expenses.html" %}</div>
+{% else %}
+<section class="card empty">{{ icon('arrow-left-right') }}<h2>No expenses yet</h2><p>Add one when you cover something for a friend.</p>
+<details><summary class="button primary">{{ icon('plus') }} Add expense</summary><div style="text-align:left">{{ composer() }}</div></details></section>
+{% endif %}
 {% endblock %}

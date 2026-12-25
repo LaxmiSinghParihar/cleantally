@@ -6,6 +6,7 @@ from flask import Flask, abort, request, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import auth, db
+from .icons import icon
 from .routes import expenses, groups, notifications, personal
 from .services.splits import format_money
 
@@ -36,6 +37,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 abort(400, "Your form expired. Reload the page and try again.")
 
     app.jinja_env.filters["money"] = format_money
+    app.jinja_env.globals["icon"] = icon
     app.jinja_env.globals["csrf_token"] = _csrf_token
     if app.config["SESSION_COOKIE_SECURE"]:  # behind an HTTPS proxy: build https:// links
         app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)

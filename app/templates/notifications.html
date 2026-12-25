@@ -1,8 +1,13 @@
 {% extends "base.html" %}{% block content %}
-<h1>Notifications ({{ unread }} unread)</h1>
-{% if unread %}<form method="post" action="{{ url_for('notifications.read_all') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Mark all as read</button></form>{% endif %}
-<ul>{% for n in items %}
-<li class="{{ '' if n.is_read else 'new' }}">{{ n.message }} <span class="muted">{{ n.created_at }} UTC</span>
-{% if not n.is_read %}<form method="post" action="{{ url_for('notifications.read', notification_id=n.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Mark as read</button></form>{% endif %}</li>
-{% else %}<li class="muted">Nothing yet.</li>{% endfor %}</ul>
+<header class="page-head"><div><h1>Notifications</h1><p>({{ unread }} unread)</p></div>
+{% if unread %}<form method="post" action="{{ url_for('notifications.read_all') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ icon('check') }} Mark all as read</button></form>{% endif %}</header>
+{% if items %}
+<div class="card"><ul class="list" style="margin:0;border:0">{% for n in items %}
+<li><span class="who"><span class="dot {{ 'read' if n.is_read }}"></span><span><span class="{{ '' if n.is_read else 'unread' }}">{{ n.message }}</span><br><time class="muted small">{{ n.created_at[:16] }} UTC</time></span></span>
+{% if not n.is_read %}<form method="post" action="{{ url_for('notifications.read', notification_id=n.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="compact quiet">Mark as read</button></form>{% endif %}</li>
+{% endfor %}</ul></div>
+{% else %}
+<section class="card empty">{{ icon('bell') }}<h2>Nothing new</h2><p>You will hear from us when an expense is added, changed or paid.</p>
+<a class="button primary" href="{{ url_for('groups.index') }}">Go to groups</a></section>
+{% endif %}
 {% endblock %}

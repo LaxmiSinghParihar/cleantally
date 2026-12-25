@@ -8,22 +8,31 @@
 <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-<nav>
-  <strong>🧮 CleanTally</strong>
-  {% if g.user %}
-  <a href="{{ url_for('groups.index') }}">👥 Groups</a>
-  <a href="{{ url_for('personal.index') }}">🤝 One-on-one</a>
-  <a href="{{ url_for('notifications.index') }}">🔔 Notifications{% if unread %} <span class="badge">{{ unread }}</span>{% endif %}</a>
-  <a href="{{ url_for('groups.help_page') }}">❓ How to use</a>
-  <span class="who">{{ g.user.display_name }} (@{{ g.user.user_id }})</span>
-  <a href="{{ url_for('auth.logout') }}">Logout</a>
-  {% endif %}
+{% macro nav(endpoint, name, text, active) %}
+<a href="{{ url_for(endpoint) }}" title="{{ text }}" aria-label="{{ text }}" {{ 'aria-current=page'|safe if active }}>{{ icon(name) }}<span class="label">{{ text }}</span>{{ caller() if caller }}</a>
+{% endmacro %}
+<div class="{{ 'shell' if g.user }}">
+{% if g.user %}
+<nav class="sidebar" aria-label="Main">
+  <span class="brand">{{ icon('tally-5') }} CleanTally</span>
+  {% set here = request.endpoint or '' %}
+  {{ nav('groups.index', 'users', 'Groups', here in ('groups.index', 'groups.detail', 'groups.settle_up')) }}
+  {{ nav('personal.index', 'arrow-left-right', 'One-on-one', here.startswith('personal.')) }}
+  {% call nav('notifications.index', 'bell', 'Notifications', here.startswith('notifications.')) %}{% if unread %}<span class="badge">{{ unread }}</span>{% endif %}{% endcall %}
+  {{ nav('groups.help_page', 'circle-help', 'How it works', here == 'groups.help_page') }}
+  <div class="account">
+    <p><strong>{{ g.user.display_name }}</strong><br><span class="muted small">@{{ g.user.user_id }}</span></p>
+    <a href="{{ url_for('auth.logout') }}" title="Logout" aria-label="Logout">{{ icon('log-out') }}<span class="label">Logout</span></a>
+  </div>
 </nav>
-<main>
+{% endif %}
+<main class="{{ 'solo' if not g.user }}">
+{% if not g.user %}<span class="brand">{{ icon('tally-5') }} CleanTally</span>{% endif %}
 {% for category, message in get_flashed_messages(with_categories=true) %}
-  <p class="flash {{ category }}" role="alert">{{ message }}</p>
+  <p class="flash {{ category }}" role="alert">{{ icon('circle-alert' if category == 'error' else 'circle-check') }}<span>{{ message }}</span></p>
 {% endfor %}
 {% block content %}{% endblock %}
 </main>
+</div>
 </body>
 </html>

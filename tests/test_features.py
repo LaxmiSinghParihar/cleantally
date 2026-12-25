@@ -46,7 +46,7 @@ def test_any_member_adds_names_on_a_bill(app, alice, bob):
     assert b"Expense added" in post(bob, "/groups/1/expenses", bill)
     assert shares(app) == {2: (1000, 1), 3: (1500, 0), 4: (500, 0)}
     page = alice.get("/groups/1").data
-    assert b"Sagar owes Bob" in page and b"Total spent: <strong>30.00" in page
+    assert b"Sagar owes Bob" in page and b'class="metric">30.00' in page
     bad = {**bill, "new_name": ["Zed", "sagar"]}
     assert b"already in this group" in post(bob, "/groups/1/expenses", bad)
     assert b"Zed" not in alice.get("/groups/1").data

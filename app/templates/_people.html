@@ -1,6 +1,6 @@
 {# Payer and participant fields. Needs: people; optional: expense, shares #}
-<label>Who paid? <select name="paid_by">{% for m in people %}<option value="{{ m.id }}" {{ 'selected' if m.id == (expense.paid_by if expense else g.user.id) }}>{{ m.display_name }}</option>{% endfor %}</select></label>
-<fieldset><legend>Who shares this bill?</legend>
+<label>Paid by <select name="paid_by">{% for m in people %}<option value="{{ m.id }}" {{ 'selected' if m.id == (expense.paid_by if expense else g.user.id) }}>{{ m.display_name }}</option>{% endfor %}</select></label>
+<fieldset><legend>Shared between</legend>
 {% for m in people %}
   {% set share = shares.get(m.id) if shares else None %}
   <div class="row"><label><input type="checkbox" name="participants" value="{{ m.id }}" {{ 'checked' if not expense or share }}> {{ m.display_name }}</label>
@@ -9,10 +9,10 @@
 {% endfor %}
 {% if allow_new %}
   <div class="new-people">
-    <div class="row new"><input name="new_name" maxlength="50" placeholder="+ Someone not listed (name)" aria-label="New person's name">
+    <div class="row new"><input name="new_name" maxlength="50" placeholder="Someone not listed" aria-label="New person's name">
     <input class="value" name="new_value" inputmode="decimal" aria-label="New person's value"></div>
   </div>
-  <button type="button" class="small soft" data-add-row hidden>+ Add another name</button>
+  <button type="button" class="compact quiet" data-add-row hidden>{{ icon('plus') }} Add another name</button>
 {% endif %}
 <p class="hint muted small" aria-live="polite">Percentage or exact: type each person's value.</p>
 </fieldset>

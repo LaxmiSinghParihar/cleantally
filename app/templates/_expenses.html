@@ -1,29 +1,30 @@
 {% from "_copy.html" import copy_link %}
 {% set owner = group.owner_id if group is defined and group else None %}
-{% macro act(url, text, cls='small') %}<form method="post" action="{{ url }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="{{ cls }}">{{ text }}</button></form>{% endmacro %}
+{% macro act(url, text, name, cls='compact') %}<form method="post" action="{{ url }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="{{ cls }}">{{ icon(name) }} {{ text }}</button></form>{% endmacro %}
 {% for expense, shares in expenses %}
 <article class="card">
-  <h3>{{ expense.description }} <span>{{ expense.amount_cents|money }}</span></h3>
-  <p class="muted">{{ expense.payer }} paid · {{ expense.split_type }} split</p>
-  <ul class="shares">
+  <div class="expense-head"><h3>{{ expense.description }}</h3><span class="amount">{{ expense.amount_cents|money }}</span></div>
+  <p class="muted small">{{ expense.payer }} paid, split {{ {'equal': 'equally', 'percentage': 'by percentage', 'exact': 'by exact amounts'}[expense.split_type] }} <span aria-hidden="true">·</span> <time>{{ expense.created_at[:10] }}</time></p>
+  <ul class="list">
   {% for share in shares %}
     {% set payer_row = share.user_id == expense.paid_by %}
-    <li><span>{% if payer_row %}{{ share.display_name }}'s own share{% else %}{{ share.display_name }} {{ 'repaid' if share.settled else 'owes ' ~ expense.payer }}{% endif %}: <strong>{{ share.share_cents|money }}</strong></span>
-    {% if payer_row %}<em class="pill">paid</em>
-    {% elif share.settled %}<span><em class="pill">settled</em>
-      {% if share.share_cents and (g.user.id in (share.user_id, expense.paid_by, owner) or (share.is_guest and g.user.id == expense.created_by)) %}{{ act(url_for('expenses.undo', share_id=share.id), 'Undo', 'small soft') }}{% endif %}</span>
+    <li><span class="who"><span class="avatar" aria-hidden="true">{{ share.display_name[:1] }}</span><span>{% if payer_row %}{{ share.display_name }}'s own share{% else %}{{ share.display_name }} {{ 'repaid' if share.settled else 'owes ' ~ expense.payer }}{% endif %}</span></span>
+    <span class="status"><span class="amount">{{ share.share_cents|money }}</span>
+    {% if payer_row %}<span class="tag">{{ icon('check') }} Paid</span>
+    {% elif share.settled %}<span class="tag">{{ icon('check') }} Settled</span>
+      {% if share.share_cents and (g.user.id in (share.user_id, expense.paid_by, owner) or (share.is_guest and g.user.id == expense.created_by)) %}{{ act(url_for('expenses.undo', share_id=share.id), 'Undo', 'undo-2', 'compact quiet') }}{% endif %}
     {% elif g.user.id == share.user_id %}
-      {{ act(url_for('expenses.settle', share_id=share.id), "✔ I've paid") }}
+      {{ act(url_for('expenses.settle', share_id=share.id), "I've paid", 'check', 'compact primary') }}
     {% elif g.user.id == expense.paid_by or (share.is_guest and g.user.id in (owner, expense.created_by)) %}
-      {{ act(url_for('expenses.settle', share_id=share.id), 'Mark as paid') }}
-    {% else %}<em class="pill due">unpaid</em>{% endif %}</li>
+      {{ act(url_for('expenses.settle', share_id=share.id), 'Mark paid', 'check') }}
+    {% else %}<span class="tag">Unpaid</span>{% endif %}</span></li>
   {% endfor %}
   </ul>
   {% if g.user.id in (expense.paid_by, expense.created_by, owner) %}
-  <div class="actions"><a class="button small soft" href="{{ url_for('expenses.edit', expense_id=expense.id) }}">✏️ Edit</a>
-    {% if expense.share_token %}{{ act(url_for('expenses.share', expense_id=expense.id) ~ '?stop=1', 'Stop sharing', 'small soft') }}
-    {% else %}{{ act(url_for('expenses.share', expense_id=expense.id), '🔗 Share bill') }}{% endif %}</div>
-  {% if expense.share_token %}{{ copy_link(url_for('expenses.public_bill', token=expense.share_token, _external=True), 'Our bill') }}{% endif %}
+  <div class="actions"><a class="button compact quiet" href="{{ url_for('expenses.edit', expense_id=expense.id) }}">{{ icon('pencil') }} Edit</a>
+    {% if expense.share_token %}{{ act(url_for('expenses.share', expense_id=expense.id) ~ '?stop=1', 'Stop sharing', 'link-2-off', 'compact quiet') }}
+    {% else %}{{ act(url_for('expenses.share', expense_id=expense.id), 'Share link', 'link', 'compact quiet') }}{% endif %}</div>
+  {% if expense.share_token %}{{ copy_link(url_for('expenses.public_bill', token=expense.share_token, _external=True), 'Shared expense') }}{% endif %}
   {% endif %}
 </article>
-{% else %}<p class="muted">No expenses yet.</p>{% endfor %}
+{% endfor %}

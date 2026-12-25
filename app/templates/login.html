@@ -1,12 +1,12 @@
 {% extends "base.html" %}{% block content %}
-<section class="card narrow">
-<h1>Welcome back 👋</h1>
-<p class="muted">Split bills with friends and see who owes whom.</p>
+<section class="card">
+<h1>Log in</h1>
+<p class="lead">Keep shared costs clear between you and your friends.</p>
 <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>User ID or email <input name="user_id" required autocomplete="username"></label>
   <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
-  <button class="wide">Log in</button>
+  <button class="primary wide">Log in</button>
 </form>
-<p>New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></p>
 </section>
+<p class="foot">New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></p>
 {% endblock %}
