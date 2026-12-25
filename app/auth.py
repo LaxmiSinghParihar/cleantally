@@ -90,6 +90,7 @@ def login():
 
 
 @bp.route("/logout")
+@login_required
 def logout():
     session.clear()
     flash("Logged out.", "success")

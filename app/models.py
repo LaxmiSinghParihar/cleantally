@@ -87,31 +87,36 @@ def create_share(expense_id: int, user: int, share_cents: int, settled: bool) ->
 _EXPENSES = ("SELECT e.*, u.display_name AS payer FROM expenses e JOIN users u ON u.id = e.paid_by ")
 
 
-def group_expenses(group_id: int):
+def group_expenses(group_id: int) -> list[sqlite3.Row]:
+    """A group's expenses; amounts are integer cents."""
     return _all(_EXPENSES + "WHERE e.group_id = ? ORDER BY e.id DESC", group_id)
 
 
-def personal_expenses(user: int):
+def personal_expenses(user: int) -> list[sqlite3.Row]:
+    """The user's one-on-one expenses; amounts are integer cents."""
     return _all(_EXPENSES + "WHERE e.group_id IS NULL AND (e.paid_by = ? OR EXISTS (SELECT 1 FROM "
                 "expense_shares s WHERE s.expense_id = e.id AND s.user_id = ?)) ORDER BY e.id DESC",
                 user, user)
 
 
-def shares_for(expense_id: int):
+def shares_for(expense_id: int) -> list[sqlite3.Row]:
+    """An expense's shares in integer cents."""
     return _all("SELECT s.*, u.display_name FROM expense_shares s JOIN users u ON u.id = s.user_id "
                 "WHERE s.expense_id = ? ORDER BY s.id", expense_id)
 
 
-def share_detail(share_id: int):
+def share_detail(share_id: int) -> sqlite3.Row | None:
+    """One share (integer cents) with its expense details."""
     return _one("SELECT s.*, e.group_id, e.paid_by, e.description FROM expense_shares s "
                 "JOIN expenses e ON e.id = s.expense_id WHERE s.id = ?", share_id)
 
 
 def mark_settled(share_id: int) -> bool:
+    """Mark an unpaid cent share as settled; False if already settled."""
     return _run("UPDATE expense_shares SET settled = 1 WHERE id = ? AND settled = 0", share_id).rowcount == 1
 
 
-def unsettled_debts(group_id: int | None):
+def unsettled_debts(group_id: int | None) -> list[sqlite3.Row]:
     """(debtor, payer, cents) rows for a group."""
     return _all("SELECT s.user_id, e.paid_by, s.share_cents FROM expense_shares s JOIN expenses e "
                 "ON e.id = s.expense_id WHERE e.group_id IS ? AND s.settled = 0 "

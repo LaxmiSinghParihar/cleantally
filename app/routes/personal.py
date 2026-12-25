@@ -1,5 +1,6 @@
 """One-on-one expenses outside any group."""
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
+from werkzeug.wrappers import Response
 
 from .. import models
 from ..auth import login_required
@@ -10,14 +11,16 @@ bp = Blueprint("personal", __name__, url_prefix="/personal")
 
 @bp.route("/")
 @login_required
-def index():
+def index() -> str:
+    """List one-on-one expenses, with amounts formatted from cents."""
     expenses = [(e, models.shares_for(e["id"])) for e in models.personal_expenses(g.user["id"])]
     return render_template("personal.html", expenses=expenses)
 
 
 @bp.post("/")
 @login_required
-def add():
+def add() -> Response:
+    """Add a one-on-one expense from form input."""
     form = request.form
     other = models.user_by_user_id(form.get("other", "").strip().lower())
     try:

@@ -51,7 +51,8 @@ def join():
 
 @bp.route("/groups/<int:group_id>")
 @login_required
-def detail(group_id: int):
+def detail(group_id: int) -> str:
+    """Show a group's expenses, with amounts formatted from cents."""
     group = member_group(group_id)
     expenses = [(e, models.shares_for(e["id"])) for e in models.group_expenses(group_id)]
     return render_template("group.html", group=group, members=models.members(group_id),
@@ -73,7 +74,8 @@ def leave(group_id: int):
 
 @bp.route("/groups/<int:group_id>/settle-up")
 @login_required
-def settle_up(group_id: int):
+def settle_up(group_id: int) -> str:
+    """Show cent balances and the fewest payments that clear them."""
     group = member_group(group_id)
     balances = compute_balances(models.unsettled_debts(group_id))
     names = {m["id"]: m["display_name"] for m in models.members(group_id)}

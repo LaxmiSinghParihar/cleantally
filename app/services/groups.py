@@ -42,6 +42,7 @@ def leave_blocker(group_id: int, user: int) -> str | None:
 
 
 def leave_group(group_id: int, user: int) -> None:
+    """Remove the member only if no unsettled cents involve them."""
     db = get_db()
     with db:
         db.execute("BEGIN IMMEDIATE")  # no expense can slip in between check and delete

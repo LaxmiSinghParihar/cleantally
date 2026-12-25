@@ -1,5 +1,6 @@
 """Group expenses and settling."""
 from flask import Blueprint, abort, flash, g, redirect, request, url_for
+from werkzeug.wrappers import Response
 
 from .. import models
 from ..auth import login_required
@@ -11,7 +12,8 @@ bp = Blueprint("expenses", __name__)
 
 @bp.post("/groups/<int:group_id>/expenses")
 @login_required
-def add(group_id: int):
+def add(group_id: int) -> Response:
+    """Add a group expense from form input."""
     member_group(group_id)
     form = request.form
     chosen = set(form.getlist("participants"))
@@ -34,7 +36,8 @@ def add(group_id: int):
 
 @bp.post("/shares/<int:share_id>/settle")
 @login_required
-def settle(share_id: int):
+def settle(share_id: int) -> Response:
+    """Settle one cent share."""
     share = models.share_detail(share_id)
     if not share:
         abort(404)

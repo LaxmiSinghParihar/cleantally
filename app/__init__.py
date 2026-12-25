@@ -20,6 +20,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         SECRET_KEY=os.environ.get("SECRET_KEY"),
         DATABASE_PATH=os.environ.get("DATABASE_PATH", "cleantally.db"),
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
         CSRF_ENABLED=True,
     )
     app.config.update(test_config or {})
