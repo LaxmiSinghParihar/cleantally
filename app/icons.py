@@ -2,6 +2,7 @@
 from markupsafe import Markup
 
 PATHS = {
+    "arrow-right": '<path d="M5 12h14" /> <path d="m12 5 7 7-7 7" />',
     "tally-5": '<path d="M4 4v16" /> <path d="M9 4v16" /> <path d="M14 4v16" /> <path d="M19 4v16" /> <path d="M22 6 2 18" />',
     "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" />',
     "arrow-left-right": '<path d="M8 3 4 7l4 4" /> <path d="M4 7h16" /> <path d="m16 21 4-4-4-4" /> <path d="M20 17H4" />',
@@ -31,3 +32,9 @@ def icon(name: str) -> Markup:
         '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" '
         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         + PATHS[name] + '</svg>')
+
+
+def avatar(name: str) -> Markup:
+    """A coloured initial; the colour is stable for a given name."""
+    return Markup('<span class="avatar c{}" aria-hidden="true">{}</span>').format(
+        sum(map(ord, name)) % 6, name[:1])

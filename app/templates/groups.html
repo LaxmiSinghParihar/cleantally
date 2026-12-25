@@ -1,18 +1,34 @@
 {% extends "base.html" %}{% block content %}
-<header class="page-head"><div><h1>Groups</h1><p>A trip, a flat, a dinner club. Each keeps its own expenses.</p></div></header>
+<header class="banner welcome">
+  <h1>Hello, {{ g.user.display_name }}</h1><p>Here is where things stand.</p>
+  <div class="stats">
+    <div><span class="small">Groups</span><strong class="amount">{{ groups|length }}</strong></div>
+    <div><span class="small">You are owed</span><strong class="amount">{{ owed|money }}</strong></div>
+    <div><span class="small">You owe</span><strong class="amount">{{ owes|money }}</strong></div>
+  </div>
+</header>
 {% macro create_form() %}
 <form method="post" action="{{ url_for('groups.create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Group name <input name="name" required maxlength="60" placeholder="Goa trip"></label>
   <button class="primary">Create group</button></form>
 {% endmacro %}
 {% if groups %}
-<ul class="links">{% for group in groups %}<li><a href="{{ url_for('groups.detail', group_id=group.id) }}">{{ icon('users') }} {{ group.name }}</a></li>{% endfor %}</ul>
-<details class="section"><summary class="button">{{ icon('plus') }} New group</summary><section class="card">{{ create_form() }}</section></details>
+<h2 class="section-title">Your groups</h2>
+<div class="cards">{% for group in groups %}
+  <a class="card group-card" href="{{ url_for('groups.detail', group_id=group.id) }}">
+    <span class="expense-head"><span class="tile c{{ group.id % 6 }}">{{ icon('users') }}</span>
+    <span class="tag {{ 'good' if group.balance > 0 else 'due' if group.balance < 0 }}">{% if group.balance > 0 %}You get {{ group.balance|money }}{% elif group.balance < 0 %}You owe {{ (-group.balance)|money }}{% else %}All clear{% endif %}</span></span>
+    <h3>{{ group.name }}</h3>
+    <span class="muted small">Total spent <span class="amount">{{ group.total|money }}</span></span>
+    <span class="stack">{% for name in group.members[:5] %}{{ avatar(name) }}{% endfor %}<span class="muted small">{{ group.members|length }} {{ 'person' if group.members|length == 1 else 'people' }}</span></span>
+  </a>{% endfor %}
+</div>
+<details class="section"><summary class="button primary">{{ icon('plus') }} New group</summary><section class="card">{{ create_form() }}</section></details>
 {% else %}
 <section class="card empty"><h2>No groups yet</h2><p>Start one, then add the people you share costs with.</p>
 <details><summary class="button primary">{{ icon('plus') }} New group</summary>{{ create_form() }}</details></section>
 {% endif %}
-<details class="section"><summary class="button quiet">{{ icon('user-plus') }} Join with an invite code</summary>
+<details class="section"><summary class="button">{{ icon('user-plus') }} Join with an invite code</summary>
 <section class="card"><form method="post" action="{{ url_for('groups.join') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Invite code <input name="code" required></label><button>Join group</button></form></section></details>
 {% endblock %}

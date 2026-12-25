@@ -36,7 +36,8 @@ def test_wrong_credentials_give_same_error(app):
 
 def test_logout_and_login_required(alice):
     alice.get("/logout")
-    for url in ["/", "/personal/", "/notifications/", "/groups/1", "/groups/1/settle-up"]:
+    assert b"Split the trip" in alice.get("/").data  # public home page, no data
+    for url in ["/personal/", "/notifications/", "/groups/1", "/groups/1/settle-up"]:
         assert alice.get(url).headers["Location"].endswith("/login")
 
 

@@ -26,7 +26,7 @@
 - Password: at least 8 characters, stored only as a Werkzeug hash.
 - Log in with user ID or email.
 - Login failures always say "Invalid user ID or password".
-- Every page except login, sign-up, invite links (which lead to login) and shared bill links requires login.
+- Every page except the home page (`/` when logged out, with example data only), login, sign-up, invite links (which lead to login) and shared bill links requires login.
 - Only members can view or change a group; notifications are private.
 
 ## Rules

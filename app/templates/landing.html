@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}CleanTally: split trip costs with friends{% endblock %}
+{% block page %}
+<div class="landing">
+<header class="hero">
+  <nav class="pillnav" aria-label="Main">
+    <span class="brand">{{ icon('tally-5') }} CleanTally</span>
+    <span class="navlinks"><a href="#example">Example</a><a href="#how">How it works</a><a href="#features">Features</a></span>
+    <span class="actions"><a class="button quiet" href="{{ url_for('auth.login') }}">Log in</a><a class="button primary" href="{{ url_for('auth.signup') }}">Sign up</a></span>
+  </nav>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="chip">{{ icon('users') }} For trips, flats and dinners</p>
+      <h1>Split the trip, keep the friendship.</h1>
+      <p class="sub">Add what each person paid, choose who shares it, and see exactly who owes whom.</p>
+      <div class="actions"><a class="button light big" href="{{ url_for('auth.signup') }}">Create your free account {{ icon('arrow-right') }}</a>
+      <a class="button outline big" href="#example">See an example</a></div>
+    </div>
+    <div class="preview">
+      <div class="card raised">
+        <div class="expense-head"><h3>Weekend trip</h3><span class="tag">{{ trip.people|length }} friends</span></div>
+        <p class="people">{% for name in trip.people %}<span>{{ avatar(name) }} {{ name }}</span>{% endfor %}</p>
+        <ul class="list">{% for title, payer, cents in trip.bills %}<li><span class="who">{{ avatar(trip.people[payer]) }}<span>{{ title }}<br><span class="muted small">{{ trip.people[payer] }} paid</span></span></span><span class="amount">{{ cents|money }}</span></li>{% endfor %}</ul>
+      </div>
+      <p class="float one">{{ icon('circle-check') }} Split to the last paisa</p>
+      <p class="float two">{{ icon('scale') }} {{ trip.plan|length }} payments clear it all</p>
+    </div>
+  </div>
+</header>
+
+<section class="wrap band" id="example">
+  <h2>A weekend, settled</h2>
+  <p class="intro">Three people paid for different things. Everyone shares equally.</p>
+  <div class="two-up">
+    <div class="card raised"><h3>What was paid</h3>
+      <ul class="list">{% for title, payer, cents in trip.bills %}<li><span class="who">{{ avatar(trip.people[payer]) }}<span>{{ trip.people[payer] }}, {{ title|lower }}</span></span><span class="amount">{{ cents|money }}</span></li>{% endfor %}
+      <li><strong>Total</strong><strong>{{ trip.total|money }}</strong></li></ul></div>
+    <div class="card raised"><h3>Who pays whom</h3>
+      <div class="banner center"><p class="small">Each person's share</p><p class="metric">{{ trip.each|money }}</p></div>
+      <ul class="list">{% for debtor, creditor, cents in trip.plan %}<li class="pay">{{ avatar(trip.people[debtor]) }}<span>{{ trip.people[debtor] }}</span>{{ icon('arrow-right') }}{{ avatar(trip.people[creditor]) }}<span>{{ trip.people[creditor] }}</span><span class="amount">{{ cents|money }}</span></li>{% endfor %}</ul></div>
+  </div>
+</section>
+
+<section class="wrap band" id="how">
+  <h2>Three steps</h2>
+  <div class="three-up">
+  {% for name, title, text in [('users', 'Make a group', 'Invite friends with a link, or just type their names.'), ('receipt-text', 'Add expenses', 'Anyone can add what they paid and pick who shares it.'), ('scale', 'Settle up', 'Pay the shortest list of amounts and mark them paid.')] %}
+    <div class="card feature"><span class="tile c{{ loop.index0 }}">{{ icon(name) }}</span><h3>{{ loop.index }}. {{ title }}</h3><p>{{ text }}</p></div>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="wrap band" id="features">
+  <h2>Made for real trips</h2>
+  <div class="three-up">
+  {% for name, title, text in [('scale', 'Three ways to split', 'Equally, by percentage or by exact amounts.'), ('link', 'Shareable expenses', 'Send one expense as a read-only link.'), ('pencil', 'Fix mistakes', 'Edit an expense or undo a payment.'), ('user-plus', 'No account needed', 'Add a friend by name. They can join and claim it later.'), ('bell', 'Notifications', 'Know when something is added, changed or paid.'), ('arrow-left-right', 'One-on-one', 'Track costs with a single friend outside any group.')] %}
+    <div class="card feature"><span class="tile c{{ loop.index0 }}">{{ icon(name) }}</span><h3>{{ title }}</h3><p>{{ text }}</p></div>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="wrap"><div class="banner cta"><h2>Planning something together?</h2><p>Start a group before the first bill arrives.</p>
+<a class="button light big" href="{{ url_for('auth.signup') }}">Create your free account</a></div></section>
+<footer class="wrap foot small">CleanTally. An open-source expense splitter.</footer>
+</div>
+{% endblock %}

@@ -8,6 +8,7 @@
 <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
+{% block page %}
 {% macro nav(endpoint, name, text, active) %}
 <a href="{{ url_for(endpoint) }}" title="{{ text }}" aria-label="{{ text }}" {{ 'aria-current=page'|safe if active }}>{{ icon(name) }}<span class="label">{{ text }}</span>{{ caller() if caller }}</a>
 {% endmacro %}
@@ -34,5 +35,6 @@
 {% block content %}{% endblock %}
 </main>
 </div>
+{% endblock %}
 </body>
 </html>

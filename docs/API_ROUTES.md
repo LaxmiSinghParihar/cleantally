@@ -1,13 +1,13 @@
 # Routes
 
-HTML pages and form posts; there is no JSON API. Every POST needs `csrf_token`. All routes except `/signup`, `/login`, `/join/<code>` and `/bill/<token>` require login.
+HTML pages and form posts; there is no JSON API. Every POST needs `csrf_token`. All routes except `/`, `/signup`, `/login`, `/join/<code>` and `/bill/<token>` require login.
 
 | Method | Path | Description |
 |---|---|---|
 | GET, POST | `/signup` | `user_id`, `display_name`, `email`, `password`, `confirm_password` |
 | GET, POST | `/login` | `user_id` (ID or email), `password` |
 | GET | `/logout` | Log out |
-| GET | `/` | Your groups |
+| GET | `/` | Public home page when logged out, your groups when logged in |
 | POST | `/groups` | Create (`name`) |
 | POST | `/groups/join` | Join (`code`) |
 | GET | `/groups/<id>` | Group page (members only) |

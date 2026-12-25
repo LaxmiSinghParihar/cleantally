@@ -12,7 +12,7 @@
 
 {% if expenses %}
 <section class="card">
-<p class="muted small">Total spent</p><p class="metric">{{ total|money }}</p>
+<div class="banner"><p class="small">Total spent</p><p class="metric">{{ total|money }}</p></div>
 <div class="scroll"><table><tr><th>Person</th><th>Paid</th><th>Share</th><th>Balance</th></tr>
 {% for p in summary %}<tr><td>{{ p.name }}</td><td>{{ p.paid|money }}</td><td>{{ p.share|money }}</td>
 <td>{% if p.balance > 0 %}gets {{ p.balance|money }}{% elif p.balance < 0 %}owes {{ p.balance|abs|money }}{% else %}<span class="muted">clear</span>{% endif %}</td></tr>{% endfor %}
@@ -28,7 +28,7 @@
 <section class="section"><h2>People</h2>
 <div class="card">
 <ul class="list">{% for m in members %}
-<li><span class="who"><span class="avatar" aria-hidden="true">{{ m.display_name[:1] }}</span><span>{{ m.display_name }} {% if not m.is_guest %}<span class="muted small">@{{ m.user_id }}</span>{% endif %}</span></span>
+<li><span class="who">{{ avatar(m.display_name) }}<span>{{ m.display_name }} {% if not m.is_guest %}<span class="muted small">@{{ m.user_id }}</span>{% endif %}</span></span>
 <span class="status">{% if m.is_guest %}<span class="tag">No account</span>{% endif %}{% if m.id == group.owner_id %}<span class="tag">Owner</span>{% endif %}
 {% if m.is_guest and g.user.id == group.owner_id %}<form method="post" action="{{ url_for('groups.remove_person', group_id=group.id, person_id=m.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="compact quiet">Remove</button></form>{% endif %}</span></li>
 {% endfor %}</ul>

@@ -6,6 +6,7 @@ A simple expense-splitting web app (a Splitwise-style clone) built with Python a
 - Sign up, then log in with your user ID or email
 - Edit expenses, share a bill by link, invite friends by link
 - Group owners can add people by name
+- Public home page with a worked example
 - Built-in "How it works" guide
 - Light and dark themes; Inter and Lucide icons bundled with their licences
 - Groups with invite codes; leaving is blocked while anything is unsettled

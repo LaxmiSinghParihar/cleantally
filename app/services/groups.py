@@ -3,6 +3,7 @@ import secrets
 
 from .. import models
 from ..db import get_db
+from .balances import compute_balances
 from .notify import notify
 from .splits import format_money
 
@@ -99,3 +100,16 @@ def remove_person(group_id: int, person: int) -> None:
         raise ValueError("That person still has unsettled shares. Settle them first.")
     with get_db():
         models.remove_member(group_id, person)
+
+
+def overview(user: int) -> list[dict]:
+    """Each of the user's groups with member names, total cents spent and their open balance."""
+    cards = []
+    for group in models.groups_for(user):
+        cards.append({
+            "id": group["id"], "name": group["name"],
+            "members": [m["display_name"] for m in models.members(group["id"])],
+            "total": sum(e["amount_cents"] for e in models.group_expenses(group["id"])),
+            "balance": compute_balances(models.unsettled_debts(group["id"])).get(user, 0),
+        })
+    return cards

@@ -8,7 +8,7 @@
   <ul class="list">
   {% for share in shares %}
     {% set payer_row = share.user_id == expense.paid_by %}
-    <li><span class="who"><span class="avatar" aria-hidden="true">{{ share.display_name[:1] }}</span><span>{% if payer_row %}{{ share.display_name }}'s own share{% else %}{{ share.display_name }} {{ 'repaid' if share.settled else 'owes ' ~ expense.payer }}{% endif %}</span></span>
+    <li><span class="who">{{ avatar(share.display_name) }}<span>{% if payer_row %}{{ share.display_name }}'s own share{% else %}{{ share.display_name }} {{ 'repaid' if share.settled else 'owes ' ~ expense.payer }}{% endif %}</span></span>
     <span class="status"><span class="amount">{{ share.share_cents|money }}</span>
     {% if payer_row %}<span class="tag">{{ icon('check') }} Paid</span>
     {% elif share.settled %}<span class="tag">{{ icon('check') }} Settled</span>

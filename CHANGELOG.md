@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0] - 2026-12-25
+### Added
+- Public home page with a worked example
+- Group cards with members, total spent and your balance
+### Changed
+- Colourful theme with gradient headers and coloured avatars
+
 ## [1.3.0] - 2026-12-25
 ### Changed
 - Redesigned interface: sidebar navigation, warm neutral light and dark themes, bundled Inter font and Lucide icons, calmer wording

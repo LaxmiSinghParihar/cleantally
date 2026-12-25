@@ -6,6 +6,7 @@ from .. import models
 from ..auth import login_required
 from ..services import groups as service
 from ..services.balances import compute_balances, settle_plan, trip_summary
+from ..services.splits import split_equal
 
 bp = Blueprint("groups", __name__)
 
@@ -20,10 +21,26 @@ def member_group(group_id: int):
     return group
 
 
+def example_trip() -> dict:
+    """The home page's worked example, in cents, calculated by the app's own logic."""
+    people = ["Asha", "Bilal", "Chen", "Divya"]
+    bills = [("Hotel, 2 nights", 0, 400000), ("Meals", 1, 240000), ("Cab rides", 2, 120000)]
+    debts = [(person, payer, share) for _, payer, cents in bills
+             for person, share in enumerate(split_equal(cents, len(people)))]
+    total = sum(cents for *_, cents in bills)
+    return {"people": people, "bills": bills, "total": total, "each": total // len(people),
+            "plan": settle_plan(compute_balances(debts))}
+
+
 @bp.route("/")
-@login_required
 def index():
-    return render_template("groups.html", groups=models.groups_for(g.user["id"]))
+    """Home page for visitors; the group list once logged in."""
+    if g.user is None:
+        return render_template("landing.html", trip=example_trip())
+    cards = service.overview(g.user["id"])
+    return render_template("groups.html", groups=cards,
+                           owed=sum(c["balance"] for c in cards if c["balance"] > 0),
+                           owes=-sum(c["balance"] for c in cards if c["balance"] < 0))
 
 
 @bp.post("/groups")
