@@ -3,7 +3,6 @@ import secrets
 
 from .. import models
 from ..db import get_db
-from .balances import compute_balances
 from .notify import group_created, member_joined
 from .splits import format_money
 
@@ -101,13 +100,18 @@ def remove_person(group_id: int, person: int) -> None:
 
 
 def overview(user: int) -> list[dict]:
-    """Each of the user's groups with member names, total cents spent and their open balance."""
+    """Each of the user's groups with members, total cents spent, and cents they owe and are owed.
+
+    The two are not netted against each other, so they match the lines on each expense.
+    """
     cards = []
     for group in models.groups_for(user):
+        debts = models.unsettled_debts(group["id"])
         cards.append({
             "id": group["id"], "name": group["name"],
             "members": [m["display_name"] for m in models.members(group["id"])],
             "total": sum(e["amount_cents"] for e in models.group_expenses(group["id"])),
-            "balance": compute_balances(models.unsettled_debts(group["id"])).get(user, 0),
+            "owe": sum(cents for debtor, _, cents in debts if debtor == user),
+            "owed": sum(cents for _, payer, cents in debts if payer == user),
         })
     return cards

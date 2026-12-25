@@ -156,3 +156,12 @@ def test_dashboard_covers_groups_and_one_on_one(app, alice, bob):
     assert b"Spending by group" in home
     assert b"Trip" in alice.get("/groups").data
     assert app.test_client().get("/groups").headers["Location"].endswith("/login")
+
+
+def test_owing_and_owed_are_not_netted(app, alice, bob):
+    make_group(app, alice, bob)
+    post(alice, "/groups/1/expenses", BILL)  # bob owes 15
+    post(bob, "/groups/1/expenses", {**BILL, "amount": "70", "paid_by": "2"})  # alice owes 35
+    page = bob.get("/groups").data
+    assert b"You owe 15.00" in page and b"You get 35.00" in page
+    assert b"+20.00" in bob.get("/").data

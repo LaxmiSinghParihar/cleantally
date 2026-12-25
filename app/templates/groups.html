@@ -17,7 +17,7 @@
 <div class="cards">{% for group in groups %}
   <a class="card group-card" href="{{ url_for('groups.detail', group_id=group.id) }}">
     <span class="expense-head"><span class="tile c{{ group.id % 6 }}">{{ icon('users') }}</span>
-    <span class="tag {{ 'good' if group.balance > 0 else 'due' if group.balance < 0 }}">{% if group.balance > 0 %}You get {{ group.balance|money }}{% elif group.balance < 0 %}You owe {{ (-group.balance)|money }}{% else %}All clear{% endif %}</span></span>
+    <span class="actions">{% if group.owe %}<span class="tag due">You owe {{ group.owe|money }}</span>{% endif %}{% if group.owed %}<span class="tag good">You get {{ group.owed|money }}</span>{% endif %}{% if not group.owe and not group.owed %}<span class="tag">All clear</span>{% endif %}</span></span>
     <h3>{{ group.name }}</h3>
     <span class="muted small">Total spent <span class="amount">{{ group.total|money }}</span></span>
     <span class="stack">{% for name in group.members[:5] %}{{ avatar(name) }}{% endfor %}<span class="muted small">{{ group.members|length }} {{ 'person' if group.members|length == 1 else 'people' }}</span></span>

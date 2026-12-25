@@ -47,8 +47,7 @@ def group_list():
     """All of the user's groups."""
     cards = service.overview(g.user["id"])
     return render_template("groups.html", groups=cards,
-                           owed=sum(c["balance"] for c in cards if c["balance"] > 0),
-                           owes=-sum(c["balance"] for c in cards if c["balance"] < 0))
+                           owed=sum(c["owed"] for c in cards), owes=sum(c["owe"] for c in cards))
 
 
 @bp.post("/groups")

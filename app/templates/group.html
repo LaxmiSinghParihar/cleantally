@@ -13,7 +13,7 @@
 {% if expenses %}
 <section class="card">
 <div class="banner"><p class="small">Total spent</p><p class="metric">{{ total|money }}</p></div>
-<div class="scroll"><table><tr><th>Person</th><th>Paid</th><th>Share</th><th>Balance</th></tr>
+<div class="scroll"><table><tr><th>Person</th><th>Paid</th><th>Share</th><th title="What others owe them minus what they owe">Net balance</th></tr>
 {% for p in summary %}<tr><td>{{ p.name }}</td><td>{{ p.paid|money }}</td><td>{{ p.share|money }}</td>
 <td>{% if p.balance > 0 %}gets {{ p.balance|money }}{% elif p.balance < 0 %}owes {{ p.balance|abs|money }}{% else %}<span class="muted">clear</span>{% endif %}</td></tr>{% endfor %}
 </table></div></section>
