@@ -185,8 +185,19 @@ def unsettled_debts(group_id: int | None) -> list[sqlite3.Row]:
 
 
 # Notifications
-def create_notification(user: int, message: str) -> None:
-    _run("INSERT INTO notifications (user_id, message) VALUES (?,?)", user, message)
+def create_notification(user: int, kind: str, title: str, message: str,
+                        group_id: int | None, read: bool) -> None:
+    _run("INSERT INTO notifications (user_id, kind, title, message, group_id, is_read) "
+         "VALUES (?,?,?,?,?,?)", user, kind, title, message, group_id, int(read))
+
+
+def unread_after(user: int, last_id: int):
+    return _all("SELECT id, title, message FROM notifications WHERE user_id = ? AND is_read = 0 "
+                "AND id > ? ORDER BY id LIMIT 5", user, last_id)
+
+
+def last_notification_id(user: int) -> int:
+    return _one("SELECT COALESCE(MAX(id), 0) FROM notifications WHERE user_id = ?", user)[0]
 
 
 def notifications_for(user: int):

@@ -130,3 +130,17 @@ def test_old_database_is_upgraded(tmp_path):
     app = create_app(config)  # running the upgrade twice is harmless
     with app.app_context():
         assert models.group_by_id(1)["owner_id"] == 1
+
+
+def test_notifications_are_personal(app, alice, bob):
+    make_group(app, alice, bob)
+    start = bob.get("/notifications/latest").get_json()
+    assert start["items"] == []
+    post(alice, "/groups/1/expenses", BILL)
+    new = bob.get(f"/notifications/latest?after={start['last']}").get_json()["items"]
+    assert [n["title"] for n in new] == ["New expense: Trip"]
+    assert new[0]["message"] == "Alice paid 30.00 for Dinner. You owe Alice 15.00."
+    mine = alice.get("/notifications/").data
+    assert b"You paid 30.00 for Dinner. You get back 15.00." in mine
+    assert b"New group: Trip" in mine and b"Bob joined." in mine
+    assert b"Alice paid 30.00" not in mine  # each person only sees their own wording

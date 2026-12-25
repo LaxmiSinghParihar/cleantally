@@ -30,6 +30,9 @@ NEW_COLUMNS = [
     ("expenses", "created_by", "INTEGER REFERENCES users(id)"),
     ("expenses", "share_token", "TEXT"),
     ("expense_shares", "input_value", "TEXT"),
+    ("notifications", "kind", "TEXT"),
+    ("notifications", "title", "TEXT"),
+    ("notifications", "group_id", "INTEGER REFERENCES groups(id)"),
 ]
 
 

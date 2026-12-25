@@ -41,3 +41,49 @@ document.querySelectorAll("form.split").forEach((form) => {
   }
   update();
 });
+
+// Pop-up alerts for new notifications while the app is open.
+const shell = document.querySelector("[data-feed]");
+if (shell) {
+  const key = `cleantally-last-${shell.dataset.user}`;
+  const toast = (item) => {
+    let stack = document.querySelector(".toasts");
+    if (!stack) {
+      stack = Object.assign(document.createElement("div"), { className: "toasts" });
+      stack.setAttribute("aria-live", "polite");
+      document.body.append(stack);
+    }
+    const link = Object.assign(document.createElement("a"), { className: "toast", href: shell.dataset.inbox });
+    link.append(Object.assign(document.createElement("strong"), { textContent: item.title }),
+                Object.assign(document.createElement("span"), { textContent: item.message }));
+    stack.append(link);
+    setTimeout(() => link.remove(), 9000);
+    if (window.Notification && Notification.permission === "granted" && document.hidden) {
+      new Notification(item.title, { body: item.message });
+    }
+  };
+  const poll = async () => {
+    try {
+      const after = sessionStorage.getItem(key) ?? -1;
+      const response = await fetch(`${shell.dataset.feed}?after=${after}`);
+      if (!response.ok || response.redirected) return;
+      const data = await response.json();
+      sessionStorage.setItem(key, data.last);
+      data.items.forEach(toast);
+      const nav = document.querySelector('.sidebar a[aria-label="Notifications"]');
+      let badge = nav.querySelector(".badge");
+      if (data.unread && !badge) badge = nav.appendChild(Object.assign(document.createElement("span"), { className: "badge" }));
+      if (badge) { badge.textContent = data.unread; badge.hidden = !data.unread; }
+    } catch { /* offline or server stopped: try again next time */ }
+  };
+  poll();
+  setInterval(poll, 10000);
+}
+
+const alerts = document.querySelector("[data-alerts]");
+if (alerts && window.Notification && Notification.permission === "default") {
+  alerts.hidden = false;
+  alerts.addEventListener("click", async () => {
+    if ((await Notification.requestPermission()) !== "default") alerts.hidden = true;
+  });
+}

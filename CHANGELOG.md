@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.5.0] - 2026-12-25
+### Changed
+- Personal notifications (what you owe, got and paid), group updates and pop-up alerts while the app is open
+
 ## [1.4.0] - 2026-12-25
 ### Added
 - Public home page with a worked example

@@ -61,6 +61,9 @@ erDiagram
         int id PK
         int user_id FK
         text message
+        text kind
+        text title
+        int group_id FK
         int is_read
         text created_at
     }

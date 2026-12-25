@@ -2,7 +2,7 @@
 from .. import models
 from ..db import get_db
 from .groups import create_person
-from .notify import notify
+from .notify import expense_event, payment_event
 from .splits import format_money, parse_money, split
 
 
@@ -39,8 +39,7 @@ def add_expense(actor, group_id: int | None, description: str, amount: str, paid
         expense_id = models.create_expense(group_id, description, total, paid_by, split_type,
                                            actor["id"])
         _save_shares(expense_id, paid_by, split_type, participants, shares, values)
-        notify([*participants, paid_by], actor["id"],
-               f"{actor['display_name']} added '{description}' ({format_money(total)}).")
+        expense_event(actor, expense_id, "added")
     return expense_id
 
 
@@ -70,9 +69,7 @@ def edit_expense(actor, expense, description: str, amount: str = "", paid_by: in
             for user in set(involved) - set(participants):
                 models.delete_share(expense["id"], user)
             _save_shares(expense["id"], paid_by, split_type, participants, shares, values)
-            involved += [*participants, paid_by]
-        notify(involved, actor["id"],
-               f"{actor['display_name']} edited '{description}' ({format_money(total)}).")
+        expense_event(actor, expense["id"], "updated", tuple(involved))
 
 
 def settle_share(actor, share) -> None:
@@ -80,9 +77,7 @@ def settle_share(actor, share) -> None:
     with get_db():
         if not models.mark_settled(share["id"]):
             raise ValueError("That share is already settled.")
-        notify([share["user_id"], share["paid_by"]], actor["id"],
-               f"{actor['display_name']} settled {format_money(share['share_cents'])} "
-               f"for '{share['description']}'.")
+        payment_event(actor, share)
 
 
 def reopen_share(actor, share) -> None:
@@ -90,6 +85,4 @@ def reopen_share(actor, share) -> None:
     with get_db():
         if not models.reopen_share(share["id"]):
             raise ValueError("That share is not settled.")
-        notify([share["user_id"], share["paid_by"]], actor["id"],
-               f"{actor['display_name']} marked {format_money(share['share_cents'])} "
-               f"for '{share['description']}' as unpaid again.")
+        payment_event(actor, share, undone=True)

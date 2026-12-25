@@ -12,7 +12,7 @@
 {% macro nav(endpoint, name, text, active) %}
 <a href="{{ url_for(endpoint) }}" title="{{ text }}" aria-label="{{ text }}" {{ 'aria-current=page'|safe if active }}>{{ icon(name) }}<span class="label">{{ text }}</span>{{ caller() if caller }}</a>
 {% endmacro %}
-<div class="{{ 'shell' if g.user }}">
+<div class="{{ 'shell' if g.user }}" {% if g.user %}data-feed="{{ url_for('notifications.latest') }}" data-user="{{ g.user.id }}" data-inbox="{{ url_for('notifications.index') }}"{% endif %}>
 {% if g.user %}
 <nav class="sidebar" aria-label="Main">
   <span class="brand">{{ icon('tally-5') }} CleanTally</span>

@@ -1,13 +1,18 @@
 {% extends "base.html" %}{% block content %}
 <header class="page-head"><div><h1>Notifications</h1><p>({{ unread }} unread)</p></div>
-{% if unread %}<form method="post" action="{{ url_for('notifications.read_all') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ icon('check') }} Mark all as read</button></form>{% endif %}</header>
-{% if items %}
-<div class="card"><ul class="list" style="margin:0;border:0">{% for n in items %}
-<li><span class="who"><span class="dot {{ 'read' if n.is_read }}"></span><span><span class="{{ '' if n.is_read else 'unread' }}">{{ n.message }}</span><br><time class="muted small">{{ n.created_at[:16] }} UTC</time></span></span>
-{% if not n.is_read %}<form method="post" action="{{ url_for('notifications.read', notification_id=n.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="compact quiet">Mark as read</button></form>{% endif %}</li>
-{% endfor %}</ul></div>
+<div class="actions"><button type="button" data-alerts hidden>{{ icon('bell') }} <span>Turn on pop-up alerts</span></button>
+{% if unread %}<form method="post" action="{{ url_for('notifications.read_all') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ icon('check') }} Mark all as read</button></form>{% endif %}</div></header>
+{% for day, items in sections.items() %}
+<h2 class="section-title day">{{ day }}</h2>
+<ul class="feed">{% for n in items %}
+<li class="card note {{ 'new' if not n.is_read }}">
+  <span class="tile kind-{{ n.kind or 'expense' }}">{{ icon(n.icon) }}</span>
+  <div class="body"><p class="title">{{ n.title or 'Update' }}</p><p>{{ n.message }}</p>
+    <p class="meta"><time datetime="{{ n.created_at }}Z">{{ n.ago }}</time>{% if n.link %}<a href="{{ n.link }}">Open</a>{% endif %}</p></div>
+  {% if not n.is_read %}<form method="post" action="{{ url_for('notifications.read', notification_id=n.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="compact quiet">Mark as read</button></form>{% endif %}
+</li>{% endfor %}</ul>
 {% else %}
-<section class="card empty">{{ icon('bell') }}<h2>Nothing new</h2><p>You will hear from us when an expense is added, changed or paid.</p>
+<section class="card empty">{{ icon('bell') }}<h2>Nothing new</h2><p>Payments, expenses and group updates will appear here.</p>
 <a class="button primary" href="{{ url_for('groups.index') }}">Go to groups</a></section>
-{% endif %}
+{% endfor %}
 {% endblock %}

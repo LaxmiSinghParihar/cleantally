@@ -4,7 +4,7 @@ import secrets
 from .. import models
 from ..db import get_db
 from .balances import compute_balances
-from .notify import notify
+from .notify import group_created, member_joined
 from .splits import format_money
 
 
@@ -15,6 +15,7 @@ def create_group(name: str, creator: int) -> int:
     with get_db():
         group_id = models.create_group(name, secrets.token_hex(4), creator)
         models.add_member(group_id, creator)
+        group_created(group_id, creator)
     return group_id
 
 
@@ -39,10 +40,7 @@ def join_group(code: str, user: int, claim: int | None = None) -> int:
         models.add_member(group["id"], user)
         if group["owner_id"] is None:
             models.set_owner(group["id"], user)
-        if claim is not None:
-            notify([m["id"] for m in models.members(group["id"])], user,
-                   f"{models.user_by_id(user)['display_name']} joined '{group['name']}' "
-                   f"as '{person['display_name']}'.")
+        member_joined(group["id"], user, person["display_name"] if claim is not None else None)
     return group["id"]
 
 

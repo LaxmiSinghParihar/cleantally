@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS notifications (
     id INTEGER PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id),
     message TEXT NOT NULL,
+    kind TEXT,                                       -- expense, owe, got, paid or group
+    title TEXT,
+    group_id INTEGER REFERENCES groups(id),
     is_read INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

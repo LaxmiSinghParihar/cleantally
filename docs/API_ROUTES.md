@@ -25,6 +25,7 @@ HTML pages and form posts; there is no JSON API. Every POST needs `csrf_token`. 
 | GET | `/help` | Tutorial |
 | GET, POST | `/personal/` | `other`, `description`, `amount`, `paid_by` (`me`/`them`), `split_type`, `value_me`, `value_them` |
 | GET | `/notifications/` | List |
+| GET | `/notifications/latest?after=<id>` | New unread items as JSON, for pop-up alerts |
 | POST | `/notifications/<id>/read` | Mark one read |
 | POST | `/notifications/read-all` | Mark all read |
 

@@ -15,9 +15,11 @@ def test_add_settle_and_notify(app, alice, bob):
     assert b'class="badge">1<' in bob.get("/").data
     assert b"Settled." in post(bob, "/shares/2/settle")
     assert b"already settled" in post(bob, "/shares/2/settle")
-    assert b"Bob settled 15.00" in alice.get("/notifications/").data
+    page = alice.get("/notifications/").data
+    assert b"You got 15.00" in page and b"Bob paid you for Dinner. Everyone has paid you." in page
     assert b"Everyone is settled up" in alice.get("/groups/1/settle-up").data
-    assert b"(0 unread)" in post(bob, "/notifications/1/read")
+    assert b"(0 unread)" in post(bob, "/notifications/read-all")
+    assert b"You paid 15.00" in bob.get("/notifications/").data
 
 
 def test_percentage_and_exact_errors(app, alice, bob):
