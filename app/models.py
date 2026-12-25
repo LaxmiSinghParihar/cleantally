@@ -1,0 +1,139 @@
+"""All SQL lives here. Writers do not commit; callers use `with get_db():` for transactions."""
+import sqlite3
+
+from .db import get_db
+
+
+def _one(sql: str, *args) -> sqlite3.Row | None:
+    return get_db().execute(sql, args).fetchone()
+
+
+def _all(sql: str, *args) -> list[sqlite3.Row]:
+    return get_db().execute(sql, args).fetchall()
+
+
+def _run(sql: str, *args) -> sqlite3.Cursor:
+    return get_db().execute(sql, args)
+
+
+# Users
+def create_user(user_id: str, display_name: str, email: str, password_hash: str) -> int:
+    return _run("INSERT INTO users (user_id, display_name, email, password_hash) VALUES (?,?,?,?)",
+                user_id, display_name, email, password_hash).lastrowid
+
+
+def user_by_id(pk: int):
+    return _one("SELECT * FROM users WHERE id = ?", pk)
+
+
+def user_by_user_id(user_id: str):
+    return _one("SELECT * FROM users WHERE user_id = ?", user_id)
+
+
+def user_by_email(email: str):
+    return _one("SELECT * FROM users WHERE email = ?", email)
+
+
+# Groups
+def create_group(name: str, invite_code: str) -> int:
+    return _run("INSERT INTO groups (name, invite_code) VALUES (?,?)", name, invite_code).lastrowid
+
+
+def group_by_id(group_id: int):
+    return _one("SELECT * FROM groups WHERE id = ?", group_id)
+
+
+def group_by_code(code: str):
+    return _one("SELECT * FROM groups WHERE invite_code = ?", code)
+
+
+def groups_for(user: int):
+    return _all("SELECT g.* FROM groups g JOIN group_members m ON m.group_id = g.id "
+                "WHERE m.user_id = ? ORDER BY g.name", user)
+
+
+def add_member(group_id: int, user: int) -> None:
+    _run("INSERT INTO group_members (group_id, user_id) VALUES (?,?)", group_id, user)
+
+
+def remove_member(group_id: int, user: int) -> None:
+    _run("DELETE FROM group_members WHERE group_id = ? AND user_id = ?", group_id, user)
+
+
+def is_member(group_id: int, user: int) -> bool:
+    return _one("SELECT 1 FROM group_members WHERE group_id = ? AND user_id = ?", group_id, user) is not None
+
+
+def members(group_id: int):
+    """Members in join order."""
+    return _all("SELECT u.* FROM users u JOIN group_members m ON m.user_id = u.id "
+                "WHERE m.group_id = ? ORDER BY m.rowid", group_id)
+
+
+# Expenses
+def create_expense(group_id: int | None, description: str, amount_cents: int,
+                   paid_by: int, split_type: str) -> int:
+    """Insert an expense; amount_cents is integer cents."""
+    return _run("INSERT INTO expenses (group_id, description, amount_cents, paid_by, split_type) "
+                "VALUES (?,?,?,?,?)", group_id, description, amount_cents, paid_by, split_type).lastrowid
+
+
+def create_share(expense_id: int, user: int, share_cents: int, settled: bool) -> None:
+    """Insert one participant's share in integer cents."""
+    _run("INSERT INTO expense_shares (expense_id, user_id, share_cents, settled) VALUES (?,?,?,?)",
+         expense_id, user, share_cents, int(settled))
+
+
+_EXPENSES = ("SELECT e.*, u.display_name AS payer FROM expenses e JOIN users u ON u.id = e.paid_by ")
+
+
+def group_expenses(group_id: int):
+    return _all(_EXPENSES + "WHERE e.group_id = ? ORDER BY e.id DESC", group_id)
+
+
+def personal_expenses(user: int):
+    return _all(_EXPENSES + "WHERE e.group_id IS NULL AND (e.paid_by = ? OR EXISTS (SELECT 1 FROM "
+                "expense_shares s WHERE s.expense_id = e.id AND s.user_id = ?)) ORDER BY e.id DESC",
+                user, user)
+
+
+def shares_for(expense_id: int):
+    return _all("SELECT s.*, u.display_name FROM expense_shares s JOIN users u ON u.id = s.user_id "
+                "WHERE s.expense_id = ? ORDER BY s.id", expense_id)
+
+
+def share_detail(share_id: int):
+    return _one("SELECT s.*, e.group_id, e.paid_by, e.description FROM expense_shares s "
+                "JOIN expenses e ON e.id = s.expense_id WHERE s.id = ?", share_id)
+
+
+def mark_settled(share_id: int) -> bool:
+    return _run("UPDATE expense_shares SET settled = 1 WHERE id = ? AND settled = 0", share_id).rowcount == 1
+
+
+def unsettled_debts(group_id: int | None):
+    """(debtor, payer, cents) rows for a group."""
+    return _all("SELECT s.user_id, e.paid_by, s.share_cents FROM expense_shares s JOIN expenses e "
+                "ON e.id = s.expense_id WHERE e.group_id IS ? AND s.settled = 0 "
+                "AND s.user_id != e.paid_by", group_id)
+
+
+# Notifications
+def create_notification(user: int, message: str) -> None:
+    _run("INSERT INTO notifications (user_id, message) VALUES (?,?)", user, message)
+
+
+def notifications_for(user: int):
+    return _all("SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC", user)
+
+
+def unread_count(user: int) -> int:
+    return _one("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0", user)[0]
+
+
+def mark_read(user: int, notification_id: int | None = None) -> int:
+    """Mark one (or all) of this user's notifications read. Returns rows matched."""
+    sql, args = "UPDATE notifications SET is_read = 1 WHERE user_id = ?", [user]
+    if notification_id is not None:
+        sql, args = sql + " AND id = ?", args + [notification_id]
+    return _run(sql, *args).rowcount

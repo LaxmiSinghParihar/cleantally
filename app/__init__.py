@@ -1,0 +1,39 @@
+"""CleanTally application factory."""
+import os
+import secrets
+
+from flask import Flask, abort, request, session
+
+from . import auth, db
+from .services.splits import format_money
+
+
+def _csrf_token() -> str:
+    return session.setdefault("csrf", secrets.token_hex(16))
+
+
+def create_app(test_config: dict | None = None) -> Flask:
+    """Build the app. SECRET_KEY and DATABASE_PATH come from the environment."""
+    app = Flask(__name__)
+    app.config.update(
+        SECRET_KEY=os.environ.get("SECRET_KEY"),
+        DATABASE_PATH=os.environ.get("DATABASE_PATH", "cleantally.db"),
+        SESSION_COOKIE_SAMESITE="Lax",
+        CSRF_ENABLED=True,
+    )
+    app.config.update(test_config or {})
+    if not app.config["SECRET_KEY"]:
+        raise RuntimeError("SECRET_KEY is not set. Copy .env.example to .env and set it.")
+
+    @app.before_request
+    def check_csrf() -> None:
+        if app.config["CSRF_ENABLED"] and request.method == "POST":
+            sent = request.form.get("csrf_token", "")
+            if not secrets.compare_digest(sent.encode(), session.get("csrf", "").encode() or b"-"):
+                abort(400, "Your form expired. Reload the page and try again.")
+
+    app.jinja_env.filters["money"] = format_money
+    app.jinja_env.globals["csrf_token"] = _csrf_token
+    db.init_app(app)
+    app.register_blueprint(auth.bp)
+    return app
