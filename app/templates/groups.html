@@ -1,10 +1,16 @@
 {% extends "base.html" %}{% block content %}
-<h1>Your groups</h1>
-<ul>{% for group in groups %}<li><a href="{{ url_for('groups.detail', group_id=group.id) }}">{{ group.name }}</a></li>{% else %}<li class="muted">You are not in any group yet.</li>{% endfor %}</ul>
-<h2>Create a group</h2>
+<h1>Hi {{ g.user.display_name }} 👋</h1>
+{% if not groups %}
+<section class="card tip"><strong>Get started:</strong> create a group, add your friends' names, then add a bill. <a href="{{ url_for('groups.help_page') }}">See the tutorial</a>.</section>
+{% endif %}
+<h2>Your groups</h2>
+<div class="grid">{% for group in groups %}<a class="card tile" href="{{ url_for('groups.detail', group_id=group.id) }}">👥 {{ group.name }}</a>{% else %}<p class="muted">You are not in any group yet.</p>{% endfor %}</div>
+<div class="grid">
+<section class="card"><h2>Create a group</h2>
 <form method="post" action="{{ url_for('groups.create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Name <input name="name" required maxlength="60"></label><button>Create</button></form>
-<h2>Join a group</h2>
+  <label>Group name <input name="name" required maxlength="60" placeholder="Goa trip"></label><button>Create</button></form></section>
+<section class="card"><h2>Join a group</h2>
 <form method="post" action="{{ url_for('groups.join') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Invite code <input name="code" required></label><button>Join</button></form>
+  <label>Invite code <input name="code" required></label><button>Join</button></form></section>
+</div>
 {% endblock %}

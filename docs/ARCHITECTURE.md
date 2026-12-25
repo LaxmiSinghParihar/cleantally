@@ -26,11 +26,13 @@ erDiagram
         text display_name
         text email UK
         text password_hash
+        int is_guest
     }
     groups {
         int id PK
         text name
         text invite_code UK
+        int owner_id FK
     }
     group_members {
         int group_id PK, FK
@@ -43,6 +45,8 @@ erDiagram
         int amount_cents
         int paid_by FK
         text split_type
+        int created_by FK
+        text share_token UK
         text created_at
     }
     expense_shares {
@@ -51,6 +55,7 @@ erDiagram
         int user_id FK
         int share_cents
         int settled
+        text input_value
     }
     notifications {
         int id PK

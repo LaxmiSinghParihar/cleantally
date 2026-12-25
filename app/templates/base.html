@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}CleanTally{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
 <nav>
-  <strong>CleanTally</strong>
+  <strong>🧮 CleanTally</strong>
   {% if g.user %}
-  <a href="{{ url_for('groups.index') }}">Groups</a>
-  <a href="{{ url_for('personal.index') }}">One-on-one</a>
-  <a href="{{ url_for('notifications.index') }}">Notifications{% if unread %} <span class="badge">{{ unread }}</span>{% endif %}</a>
+  <a href="{{ url_for('groups.index') }}">👥 Groups</a>
+  <a href="{{ url_for('personal.index') }}">🤝 One-on-one</a>
+  <a href="{{ url_for('notifications.index') }}">🔔 Notifications{% if unread %} <span class="badge">{{ unread }}</span>{% endif %}</a>
+  <a href="{{ url_for('groups.help_page') }}">❓ How to use</a>
   <span class="who">{{ g.user.display_name }} (@{{ g.user.user_id }})</span>
   <a href="{{ url_for('auth.logout') }}">Logout</a>
   {% endif %}

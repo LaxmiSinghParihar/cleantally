@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<article class="card">
+<h1>🧾 {{ expense.description }}</h1>
+<p>Total <strong>{{ expense.amount_cents|money }}</strong>, paid by <strong>{{ expense.payer }}</strong></p>
+<ul class="shares">{% for share in shares %}
+<li><span>{{ share.display_name }}: <strong>{{ share.share_cents|money }}</strong></span>
+<em class="pill {{ '' if share.settled else 'due' }}">{{ 'paid' if share.settled else 'to pay' }}</em></li>
+{% endfor %}</ul>
+<p class="muted small">Shared with CleanTally. This page is read-only.</p>
+</article>
+{% endblock %}

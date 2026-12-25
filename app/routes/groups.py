@@ -1,5 +1,6 @@
 """Group pages."""
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import (Blueprint, abort, flash, g, redirect, render_template, request, session,
+                   url_for)
 
 from .. import models
 from ..auth import login_required
@@ -40,13 +41,7 @@ def create():
 @bp.post("/groups/join")
 @login_required
 def join():
-    try:
-        group_id = service.join_group(request.form.get("code", ""), g.user["id"])
-    except ValueError as error:
-        flash(str(error), "error")
-        return redirect(url_for("groups.index"))
-    flash("You joined the group.", "success")
-    return redirect(url_for("groups.detail", group_id=group_id))
+    return join_with(request.form.get("code", "").strip())
 
 
 @bp.route("/groups/<int:group_id>")
@@ -57,6 +52,75 @@ def detail(group_id: int) -> str:
     expenses = [(e, models.shares_for(e["id"])) for e in models.group_expenses(group_id)]
     return render_template("group.html", group=group, members=models.members(group_id),
                            expenses=expenses)
+
+
+@bp.route("/join/<code>", methods=["GET", "POST"])
+def invite(code: str):
+    """Invite link: log in first if needed, then confirm joining."""
+    if g.user is None:
+        session["next_join"] = code
+        flash("Log in or sign up to join the group.", "success")
+        return redirect(url_for("auth.login"))
+    session.pop("next_join", None)
+    group = models.group_by_code(code)
+    if not group:
+        flash("That invite link is not valid.", "error")
+        return redirect(url_for("groups.index"))
+    if models.is_member(group["id"], g.user["id"]):
+        return redirect(url_for("groups.detail", group_id=group["id"]))
+    if request.method == "POST":
+        return join_with(code)
+    return render_template("join.html", group=group)
+
+
+def join_with(code: str):
+    """Join by code and go to the group."""
+    try:
+        group_id = service.join_group(code, g.user["id"])
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(url_for("groups.index"))
+    flash("You joined the group.", "success")
+    return redirect(url_for("groups.detail", group_id=group_id))
+
+
+def owned_group(group_id: int):
+    """Return the group if the current user owns it, else 403/404."""
+    group = member_group(group_id)
+    if group["owner_id"] != g.user["id"]:
+        abort(403)
+    return group
+
+
+@bp.post("/groups/<int:group_id>/people")
+@login_required
+def add_person(group_id: int):
+    owned_group(group_id)
+    try:
+        service.add_person(group_id, request.form.get("name", ""))
+        flash("Person added. You can now include them in a bill.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("groups.detail", group_id=group_id))
+
+
+@bp.post("/groups/<int:group_id>/people/<int:person_id>/remove")
+@login_required
+def remove_person(group_id: int, person_id: int):
+    owned_group(group_id)
+    try:
+        service.remove_person(group_id, person_id)
+        flash("Person removed.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("groups.detail", group_id=group_id))
+
+
+@bp.route("/help")
+@login_required
+def help_page():
+    """The tutorial."""
+    return render_template("help.html")
 
 
 @bp.post("/groups/<int:group_id>/leave")

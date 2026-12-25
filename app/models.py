@@ -34,9 +34,26 @@ def user_by_email(email: str):
     return _one("SELECT * FROM users WHERE email = ?", email)
 
 
+def create_guest(display_name: str, handle: str) -> int:
+    # "!" is not a valid hash, and login also excludes guests.
+    return _run("INSERT INTO users (user_id, display_name, email, password_hash, is_guest) "
+                "VALUES (?,?,?,'!',1)", handle, display_name, f"{handle}@guest.invalid").lastrowid
+
+
+def login_user(identifier: str):
+    """A registered account matching a user ID or email."""
+    column = "email" if "@" in identifier else "user_id"
+    return _one(f"SELECT * FROM users WHERE {column} = ? AND is_guest = 0", identifier)
+
+
 # Groups
-def create_group(name: str, invite_code: str) -> int:
-    return _run("INSERT INTO groups (name, invite_code) VALUES (?,?)", name, invite_code).lastrowid
+def create_group(name: str, invite_code: str, owner: int) -> int:
+    return _run("INSERT INTO groups (name, invite_code, owner_id) VALUES (?,?,?)",
+                name, invite_code, owner).lastrowid
+
+
+def set_owner(group_id: int, user: int | None) -> None:
+    _run("UPDATE groups SET owner_id = ? WHERE id = ?", user, group_id)
 
 
 def group_by_id(group_id: int):
@@ -72,16 +89,46 @@ def members(group_id: int):
 
 # Expenses
 def create_expense(group_id: int | None, description: str, amount_cents: int,
-                   paid_by: int, split_type: str) -> int:
+                   paid_by: int, split_type: str, created_by: int) -> int:
     """Insert an expense; amount_cents is integer cents."""
-    return _run("INSERT INTO expenses (group_id, description, amount_cents, paid_by, split_type) "
-                "VALUES (?,?,?,?,?)", group_id, description, amount_cents, paid_by, split_type).lastrowid
+    return _run("INSERT INTO expenses (group_id, description, amount_cents, paid_by, split_type, "
+                "created_by) VALUES (?,?,?,?,?,?)", group_id, description, amount_cents, paid_by,
+                split_type, created_by).lastrowid
 
 
-def create_share(expense_id: int, user: int, share_cents: int, settled: bool) -> None:
+def expense_by_id(expense_id: int) -> sqlite3.Row | None:
+    """One expense; its amount is integer cents."""
+    return _one(_EXPENSES + "WHERE e.id = ?", expense_id)
+
+
+def expense_by_token(token: str) -> sqlite3.Row | None:
+    """The expense behind a public bill link; its amount is integer cents."""
+    return _one(_EXPENSES + "WHERE e.share_token = ?", token)
+
+
+def set_share_token(expense_id: int, token: str | None) -> None:
+    _run("UPDATE expenses SET share_token = ? WHERE id = ?", token, expense_id)
+
+
+def update_expense(expense_id: int, description: str, amount_cents: int,
+                   paid_by: int, split_type: str) -> None:
+    """Change an expense; amount_cents is integer cents."""
+    _run("UPDATE expenses SET description = ?, amount_cents = ?, paid_by = ?, split_type = ? "
+         "WHERE id = ?", description, amount_cents, paid_by, split_type, expense_id)
+
+
+def delete_share(expense_id: int, user: int) -> None:
+    """Remove the cent share of someone no longer on the bill."""
+    _run("DELETE FROM expense_shares WHERE expense_id = ? AND user_id = ?", expense_id, user)
+
+
+def create_share(expense_id: int, user: int, share_cents: int, settled: bool,
+                 input_value: str | None = None) -> None:
     """Insert one participant's share in integer cents."""
-    _run("INSERT INTO expense_shares (expense_id, user_id, share_cents, settled) VALUES (?,?,?,?)",
-         expense_id, user, share_cents, int(settled))
+    _run("INSERT INTO expense_shares (expense_id, user_id, share_cents, settled, input_value) "
+         "VALUES (?,?,?,?,?) ON CONFLICT (expense_id, user_id) DO UPDATE SET share_cents = "
+         "excluded.share_cents, settled = excluded.settled, input_value = excluded.input_value",
+         expense_id, user, share_cents, int(settled), input_value)
 
 
 _EXPENSES = ("SELECT e.*, u.display_name AS payer FROM expenses e JOIN users u ON u.id = e.paid_by ")
@@ -101,19 +148,26 @@ def personal_expenses(user: int) -> list[sqlite3.Row]:
 
 def shares_for(expense_id: int) -> list[sqlite3.Row]:
     """An expense's shares in integer cents."""
-    return _all("SELECT s.*, u.display_name FROM expense_shares s JOIN users u ON u.id = s.user_id "
+    return _all("SELECT s.*, u.display_name, u.is_guest FROM expense_shares s JOIN users u ON u.id = s.user_id "
                 "WHERE s.expense_id = ? ORDER BY s.id", expense_id)
 
 
 def share_detail(share_id: int) -> sqlite3.Row | None:
     """One share (integer cents) with its expense details."""
-    return _one("SELECT s.*, e.group_id, e.paid_by, e.description FROM expense_shares s "
-                "JOIN expenses e ON e.id = s.expense_id WHERE s.id = ?", share_id)
+    return _one("SELECT s.*, e.group_id, e.paid_by, e.description, d.is_guest AS debtor_guest, "
+                "p.is_guest AS payer_guest FROM expense_shares s JOIN expenses e ON e.id = s.expense_id "
+                "JOIN users d ON d.id = s.user_id JOIN users p ON p.id = e.paid_by WHERE s.id = ?",
+                share_id)
 
 
 def mark_settled(share_id: int) -> bool:
     """Mark an unpaid cent share as settled; False if already settled."""
     return _run("UPDATE expense_shares SET settled = 1 WHERE id = ? AND settled = 0", share_id).rowcount == 1
+
+
+def reopen_share(share_id: int) -> bool:
+    """Mark a settled cent share as unpaid again."""
+    return _run("UPDATE expense_shares SET settled = 0 WHERE id = ? AND settled = 1", share_id).rowcount == 1
 
 
 def unsettled_debts(group_id: int | None) -> list[sqlite3.Row]:

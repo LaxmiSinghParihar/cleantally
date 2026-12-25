@@ -78,12 +78,15 @@ def signup():
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        user = models.user_by_user_id(request.form.get("user_id", "").strip().lower())
+        user = models.login_user(request.form.get("user_id", "").strip().lower())
         ok = check_password_hash(user["password_hash"] if user else _DUMMY_HASH,
                                  request.form.get("password", ""))
         if user and ok:
+            code = session.get("next_join")
             session.clear()
             session["user"] = user["id"]
+            if code:
+                return redirect(url_for("groups.invite", code=code))
             return redirect(url_for("groups.index"))
         flash(LOGIN_ERROR, "error")
     return render_template("login.html")

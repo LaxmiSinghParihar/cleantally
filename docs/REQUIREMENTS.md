@@ -9,18 +9,26 @@
 6. One-on-one expenses work outside any group and are visible only to the two people.
 7. Adding or settling an expense notifies the other people involved (not the person acting). Unread count and mark-as-read are provided.
 
+## Added in 1.1.0
+- The payer, creator or group owner can edit an expense. Once anyone has paid back, only the description can change until that is undone (payer or owner).
+- Each group has an owner who can add people by name. They cannot log in; the payer or owner settles their shares. Ownership passes to the next member when the owner leaves.
+- Invite links (`/join/<code>`) let people join after logging in.
+- A bill link (`/bill/<token>`) is off by default. When on, anyone holding it can read that bill's description, names, amounts and status without logging in. It can be turned off.
+- A person added by name is not merged with an account that later joins.
+
 ## Accounts
 - User ID: 3-20 letters, digits, underscores; case-insensitive; stored lowercase.
 - Display name (up to 50 characters) and unique email.
 - Password: at least 8 characters, stored only as a Werkzeug hash.
+- Log in with user ID or email.
 - Login failures always say "Invalid user ID or password".
-- Every page except login and sign-up requires login.
+- Every page except login, sign-up, invite links (which lead to login) and shared bill links requires login.
 - Only members can view or change a group; notifications are private.
 
 ## Rules
 Money is integer cents. Forms are validated on the server. Each group has a "Settle up" view with the fewest payments that clear all debts.
 
 ## Known limits
-- No editing or deleting expenses; no password reset; no login rate limiting.
+- No deleting expenses; no password reset; no login rate limiting.
 - Payments are recorded by settling shares. The "Settle up" plan is advice: when it routes money between people differently from the original shares, settle the original shares once everyone has paid.
 - Single currency. The exact-minimum search covers up to 16 people with non-zero balances; larger groups use a greedy plan.

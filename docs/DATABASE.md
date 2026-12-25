@@ -1,6 +1,6 @@
 # Database
 
-SQLite through the `sqlite3` module. The schema is in [`schema.sql`](../schema.sql) and missing tables are created at startup. Foreign keys are enabled on every connection. There are no migrations: a schema change to an existing database must be applied by hand.
+SQLite through the `sqlite3` module. The schema is in [`schema.sql`](../schema.sql) and missing tables are created at startup. Columns added after 1.0.0 (`is_guest`, `owner_id`, `created_by`, `share_token`, `input_value`) are added by `migrate()` in `app/db.py`. Foreign keys are enabled on every connection.
 
 | Table | Purpose | Notes |
 |---|---|---|

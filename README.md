@@ -3,7 +3,10 @@
 A simple expense-splitting web app (a Splitwise-style clone) built with Python and Flask.
 
 ## Features
-- Sign up and log in with a unique user ID and password
+- Sign up, then log in with your user ID or email
+- Edit expenses, share a bill by link, invite friends by link
+- Group owners can add people by name
+- Built-in "How to use" tutorial
 - Groups with invite codes; leaving is blocked while anything is unsettled
 - Equal, percentage and exact splits, stored in integer cents
 - Share-by-share settling and a "Settle up" view with the fewest payments

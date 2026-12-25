@@ -1,0 +1,11 @@
+{# Payer and participant fields. Needs: people; optional: expense, shares #}
+<label>Who paid? <select name="paid_by">{% for m in people %}<option value="{{ m.id }}" {{ 'selected' if m.id == (expense.paid_by if expense else g.user.id) }}>{{ m.display_name }}</option>{% endfor %}</select></label>
+<fieldset><legend>Who shares this bill?</legend>
+{% for m in people %}
+  {% set share = shares.get(m.id) if shares else None %}
+  <div class="row"><label><input type="checkbox" name="participants" value="{{ m.id }}" {{ 'checked' if not expense or share }}> {{ m.display_name }}</label>
+  <input class="value" name="value_{{ m.id }}" inputmode="decimal" aria-label="Value for {{ m.display_name }}"
+    value="{% if share %}{% if share.input_value %}{{ share.input_value }}{% elif expense.split_type == 'exact' %}{{ share.share_cents|money|replace(',', '') }}{% endif %}{% endif %}"></div>
+{% endfor %}
+<p class="hint muted small" aria-live="polite">Percentage or exact: type each person's value.</p>
+</fieldset>

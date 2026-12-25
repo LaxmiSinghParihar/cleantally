@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}
+<h1>How to use CleanTally</h1>
+<ol class="steps">
+<li class="card"><h2>Create a group</h2><p>Go to <a href="{{ url_for('groups.index') }}">Groups</a>, type a name such as “Goa trip” and press <b>Create</b>. You are its owner.</p></li>
+<li class="card"><h2>Add people</h2><p>Either send the <b>invite link</b> so friends join with their own account, or, as owner, type a name under <b>People</b> and press <b>Add person</b>. Use one of the two for each friend, or they appear twice.</p></li>
+<li class="card"><h2>Add a bill</h2><p>Enter what it was for, the total and who paid, then choose a split:</p>
+<ul><li><b>Equally</b>: 300 between 3 people is 100 each.</li><li><b>By percentage</b>: the values must add up to 100.</li><li><b>Exact amounts</b>: the values must add up to the total.</li></ul></li>
+<li class="card"><h2>Send the bill</h2><p>Press <b>Share bill</b> under it, then <b>Copy</b> or <b>WhatsApp</b>. Anyone with the link can see the names and amounts on that one bill, without logging in. <b>Stop sharing</b> turns the link off.</p></li>
+<li class="card"><h2>Fix a mistake</h2><p>Press <b>Edit</b>. If someone has already paid back, press <b>Undo</b> on their share before changing amounts.</p></li>
+<li class="card"><h2>Pay back</h2><p><b>Settle up</b> shows who should pay whom. When money changes hands, press <b>Settle</b> next to that share.</p></li>
+<li class="card"><h2>Just two people?</h2><p>Use <a href="{{ url_for('personal.index') }}">One-on-one</a> with the other person's user ID.</p></li>
+</ol>
+{% endblock %}

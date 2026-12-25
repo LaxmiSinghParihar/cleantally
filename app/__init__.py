@@ -3,6 +3,7 @@ import os
 import secrets
 
 from flask import Flask, abort, request, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import auth, db
 from .routes import expenses, groups, notifications, personal
@@ -36,6 +37,8 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.jinja_env.filters["money"] = format_money
     app.jinja_env.globals["csrf_token"] = _csrf_token
+    if app.config["SESSION_COOKIE_SECURE"]:  # behind an HTTPS proxy: build https:// links
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
     db.init_app(app)
     app.register_blueprint(auth.bp)
     for module in (groups, expenses, personal, notifications):

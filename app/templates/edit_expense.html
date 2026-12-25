@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<section class="card"><h1>Edit expense</h1>
+<form method="post" class="split"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% if locked %}
+  <p class="flash error">Money has already been paid back on this bill, so only the name can change. To change amounts, press Undo on the settled shares first.</p>
+  <label>What was it for? <input name="description" maxlength="100" required value="{{ expense.description }}"></label>
+{% else %}
+  {% include "_split.html" %}{% include "_people.html" %}
+{% endif %}
+  <button>Save changes</button> <a href="{{ back }}">Cancel</a>
+</form></section>
+{% endblock %}

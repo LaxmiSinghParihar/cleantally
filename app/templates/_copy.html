@@ -1,0 +1,6 @@
+{% macro copy_link(url, label) %}
+<div class="copy"><input value="{{ url }}" readonly aria-label="{{ label }}">
+<button type="button" data-copy>Copy</button>
+<a class="button soft" target="_blank" rel="noopener" href="https://wa.me/?text={{ (label ~ ': ' ~ url)|urlencode }}">WhatsApp</a></div>
+{% if '127.0.0.1' in url or 'localhost' in url %}<p class="muted small">This link only works on this computer. Put the app online to send it to others.</p>{% endif %}
+{% endmacro %}

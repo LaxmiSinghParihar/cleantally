@@ -1,5 +1,5 @@
-<label>Description <input name="description" maxlength="100" required></label>
-<label>Amount <input name="amount" inputmode="decimal" required></label>
-<label>Split <select name="split_type">
-  <option value="equal">Equal</option><option value="percentage">Percentage</option><option value="exact">Exact amounts</option>
+<label>What was it for? <input name="description" maxlength="100" required placeholder="Dinner" value="{{ expense.description if expense }}"></label>
+<label>Total amount <input name="amount" inputmode="decimal" required placeholder="500" value="{{ expense.amount_cents|money|replace(',', '') if expense }}"></label>
+<label>How to split? <select name="split_type">
+  {% for key, text in [('equal','Equally'),('percentage','By percentage'),('exact','Exact amounts')] %}<option value="{{ key }}" {{ 'selected' if expense and expense.split_type == key }}>{{ text }}</option>{% endfor %}
 </select></label>

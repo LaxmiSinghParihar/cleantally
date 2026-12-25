@@ -11,7 +11,7 @@ def create_group(name: str, creator: int) -> int:
     if not name or len(name) > 60:
         raise ValueError("Group name is required (at most 60 characters).")
     with get_db():
-        group_id = models.create_group(name, secrets.token_hex(4))
+        group_id = models.create_group(name, secrets.token_hex(4), creator)
         models.add_member(group_id, creator)
     return group_id
 
@@ -24,6 +24,8 @@ def join_group(code: str, user: int) -> int:
         raise ValueError("You are already a member of that group.")
     with get_db():
         models.add_member(group["id"], user)
+        if group["owner_id"] is None:
+            models.set_owner(group["id"], user)
     return group["id"]
 
 
@@ -50,3 +52,27 @@ def leave_group(group_id: int, user: int) -> None:
         if blocker:
             raise ValueError(blocker)
         models.remove_member(group_id, user)
+        if models.group_by_id(group_id)["owner_id"] == user:
+            heir = next((m["id"] for m in models.members(group_id) if not m["is_guest"]), None)
+            models.set_owner(group_id, heir)
+
+
+def add_person(group_id: int, name: str) -> None:
+    """Add someone without an account to the group, by name."""
+    name = name.strip()
+    if not name or len(name) > 50:
+        raise ValueError("Name is required (at most 50 characters).")
+    with get_db():
+        if any(m["display_name"].casefold() == name.casefold() for m in models.members(group_id)):
+            raise ValueError(f"'{name}' is already in this group.")
+        models.add_member(group_id, models.create_guest(name, f"guest_{secrets.token_hex(6)}"))
+
+
+def remove_person(group_id: int, person: int) -> None:
+    """Remove an added name, unless unsettled cents involve them."""
+    if not any(m["id"] == person and m["is_guest"] for m in models.members(group_id)):
+        raise ValueError("Only names you added can be removed.")
+    if leave_blocker(group_id, person):
+        raise ValueError("That person still has unsettled shares. Settle them first.")
+    with get_db():
+        models.remove_member(group_id, person)
