@@ -39,9 +39,39 @@ def test_owner_adds_names_and_settles_for_them(app, alice):
         assert models.login_user(guest["email"]) is None
 
 
-def test_only_owner_manages_names(app, alice, bob):
+def test_any_member_adds_names_on_a_bill(app, alice, bob):
     make_group(app, alice, bob)
-    assert bob.post("/groups/1/people", data={"name": "X"}).status_code == 403
+    bill = {**BILL, "paid_by": "2", "participants": ["2"], "split_type": "exact", "value_2": "10",
+            "new_name": ["Sagar", "Ria"], "new_value": ["15", "5"]}
+    assert b"Expense added" in post(bob, "/groups/1/expenses", bill)
+    assert shares(app) == {2: (1000, 1), 3: (1500, 0), 4: (500, 0)}
+    page = alice.get("/groups/1").data
+    assert b"Sagar owes Bob" in page and b"Total spent: <strong>30.00" in page
+    bad = {**bill, "new_name": ["Zed", "sagar"]}
+    assert b"already in this group" in post(bob, "/groups/1/expenses", bad)
+    assert b"Zed" not in alice.get("/groups/1").data
+    assert b"Settled." in post(bob, "/shares/2/settle")
+
+
+def test_joining_changes_nothing_unless_a_name_is_claimed(app, alice):
+    code = make_group(app, alice)
+    post(alice, "/groups/1/expenses", {**BILL, "participants": ["1"], "new_name": "Sagar", "new_value": ""})
+    newcomer, sagar = app.test_client(), app.test_client()
+    for client, name in ((newcomer, "carol"), (sagar, "sagarg")):
+        signup(client, name)
+        login(client, name)
+    assert b"Is one of these names you?" in post(newcomer, "/groups/join", {"code": code})
+    post(newcomer, f"/join/{code}", {"claim": ""})
+    assert shares(app) == {1: (1500, 1), 2: (1500, 0)}
+    assert b"Dinner" in newcomer.get("/groups/1").data
+    assert newcomer.post("/shares/2/settle").status_code == 403
+    post(sagar, f"/join/{code}", {"claim": "2"})
+    with app.app_context():
+        ids = {m["display_name"]: m["id"] for m in models.members(1)}
+    assert "Sagar" not in ids
+    assert shares(app)[ids["Sagarg"]] == (1500, 0)
+    assert b"I&#39;ve paid" in sagar.get("/groups/1").data
+    assert b"Settled." in post(sagar, "/shares/2/settle")
 
 
 def test_invite_link_through_login(app, alice):
@@ -65,8 +95,7 @@ def test_edit_then_lock_and_undo(app, alice, bob):
     post(bob, "/shares/2/settle")  # share ids survive an edit
     post(alice, "/expenses/1/edit", {"description": "Lunch", "amount": "1"})
     assert shares(app) == {1: (2500, 1), 2: (7500, 1)}
-    assert bob.post("/shares/2/undo").status_code == 403
-    assert b"unpaid again" in post(alice, "/shares/2/undo")
+    assert b"unpaid again" in post(bob, "/shares/2/undo")  # debtor fixes own mistake
     assert shares(app)[2] == (7500, 0)
 
 

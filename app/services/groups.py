@@ -3,6 +3,7 @@ import secrets
 
 from .. import models
 from ..db import get_db
+from .notify import notify
 from .splits import format_money
 
 
@@ -16,16 +17,31 @@ def create_group(name: str, creator: int) -> int:
     return group_id
 
 
-def join_group(code: str, user: int) -> int:
+def join_group(code: str, user: int, claim: int | None = None) -> int:
+    """Join a group. Bills stay as they are unless the user claims a typed name as their own.
+
+    Claiming moves that name's cent shares and payments to the account, amounts unchanged.
+    """
     group = models.group_by_code(code.strip().lower())
     if not group:
         raise ValueError("No group has that invite code.")
     if models.is_member(group["id"], user):
         raise ValueError("You are already a member of that group.")
     with get_db():
+        if claim is not None:
+            person = next((m for m in models.members(group["id"])
+                           if m["id"] == claim and m["is_guest"]), None)
+            if not person:
+                raise ValueError("That name can't be claimed.")
+            models.reassign_person(group["id"], claim, user)
+            models.remove_member(group["id"], claim)
         models.add_member(group["id"], user)
         if group["owner_id"] is None:
             models.set_owner(group["id"], user)
+        if claim is not None:
+            notify([m["id"] for m in models.members(group["id"])], user,
+                   f"{models.user_by_id(user)['display_name']} joined '{group['name']}' "
+                   f"as '{person['display_name']}'.")
     return group["id"]
 
 
@@ -57,15 +73,22 @@ def leave_group(group_id: int, user: int) -> None:
             models.set_owner(group_id, heir)
 
 
-def add_person(group_id: int, name: str) -> None:
-    """Add someone without an account to the group, by name."""
+def create_person(group_id: int, name: str) -> int:
+    """Add a name without an account to the group. The caller owns the transaction."""
     name = name.strip()
     if not name or len(name) > 50:
         raise ValueError("Name is required (at most 50 characters).")
+    if any(m["display_name"].casefold() == name.casefold() for m in models.members(group_id)):
+        raise ValueError(f"'{name}' is already in this group. Tick them in the list instead.")
+    person = models.create_guest(name, f"guest_{secrets.token_hex(6)}")
+    models.add_member(group_id, person)
+    return person
+
+
+def add_person(group_id: int, name: str) -> None:
+    """Add someone without an account to the group, by name."""
     with get_db():
-        if any(m["display_name"].casefold() == name.casefold() for m in models.members(group_id)):
-            raise ValueError(f"'{name}' is already in this group.")
-        models.add_member(group_id, models.create_guest(name, f"guest_{secrets.token_hex(6)}"))
+        create_person(group_id, name)
 
 
 def remove_person(group_id: int, person: int) -> None:

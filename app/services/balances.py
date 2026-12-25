@@ -53,3 +53,25 @@ def settle_plan(balances: dict[int, int]) -> list[tuple[int, int, int]]:
             plan += _greedy(group)
             group = []
     return plan
+
+
+def trip_summary(bills: Iterable[tuple]) -> tuple[int, list[dict]]:
+    """Total cents and each person's paid, share and still-open balance.
+
+    bills are (expense, shares) pairs. A positive balance means the person is owed money.
+    """
+    total, people, debts = 0, {}, []
+
+    def row(user: int, name: str) -> dict:
+        return people.setdefault(user, {"name": name, "paid": 0, "share": 0, "balance": 0})
+
+    for expense, shares in bills:
+        total += expense["amount_cents"]
+        row(expense["paid_by"], expense["payer"])["paid"] += expense["amount_cents"]
+        for share in shares:
+            row(share["user_id"], share["display_name"])["share"] += share["share_cents"]
+            if not share["settled"]:
+                debts.append((share["user_id"], expense["paid_by"], share["share_cents"]))
+    for user, cents in compute_balances(debts).items():
+        people[user]["balance"] = cents
+    return total, list(people.values())

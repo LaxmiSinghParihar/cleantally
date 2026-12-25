@@ -42,3 +42,7 @@ fieldset{border:1px solid #bbc8c4;border-radius:8px}
 .new{font-weight:600}
 .muted{color:#64736f}
 li{margin:.3rem 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid #e6eeeb}
+.row.new{margin:.4rem 0}

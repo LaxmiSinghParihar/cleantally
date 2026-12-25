@@ -19,12 +19,25 @@ document.querySelectorAll("form.split").forEach((form) => {
       const value = row.querySelector(".value");
       value.hidden = equal;
       value.placeholder = type.value === "percentage" ? "%" : "amount";
-      if (row.querySelector("[type=checkbox]").checked) sum += Math.round(Number(value.value || 0) * 100);
+      const tick = row.querySelector("[type=checkbox]");
+      const counted = tick ? tick.checked : row.querySelector("[name=new_name]").value.trim();
+      if (counted) sum += Math.round(Number(value.value || 0) * 100);
     });
     const goal = type.value === "percentage" ? 100 : Number(form.querySelector("[name=amount]").value || 0);
     form.querySelector(".hint").textContent = equal ? "Split equally between the ticked people."
       : `Entered ${sum / 100} of ${goal}. Left: ${(Math.round(goal * 100) - sum) / 100}`;
   };
   form.addEventListener("input", update);
+  const add = form.querySelector("[data-add-row]");
+  if (add) {
+    add.hidden = false;
+    add.addEventListener("click", () => {
+      const list = form.querySelector(".new-people");
+      const row = list.firstElementChild.cloneNode(true);
+      row.querySelectorAll("input").forEach((input) => { input.value = ""; });
+      list.append(row);
+      update();
+    });
+  }
   update();
 });

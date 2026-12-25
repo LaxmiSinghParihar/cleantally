@@ -11,9 +11,11 @@
     <li><span>{% if payer_row %}{{ share.display_name }}'s own share{% else %}{{ share.display_name }} {{ 'repaid' if share.settled else 'owes ' ~ expense.payer }}{% endif %}: <strong>{{ share.share_cents|money }}</strong></span>
     {% if payer_row %}<em class="pill">paid</em>
     {% elif share.settled %}<span><em class="pill">settled</em>
-      {% if share.share_cents and g.user.id in (expense.paid_by, owner) %}{{ act(url_for('expenses.undo', share_id=share.id), 'Undo', 'small soft') }}{% endif %}</span>
-    {% elif g.user.id in (share.user_id, expense.paid_by) or (g.user.id == owner and share.is_guest) %}
-      {{ act(url_for('expenses.settle', share_id=share.id), 'Settle') }}
+      {% if share.share_cents and (g.user.id in (share.user_id, expense.paid_by, owner) or (share.is_guest and g.user.id == expense.created_by)) %}{{ act(url_for('expenses.undo', share_id=share.id), 'Undo', 'small soft') }}{% endif %}</span>
+    {% elif g.user.id == share.user_id %}
+      {{ act(url_for('expenses.settle', share_id=share.id), "✔ I've paid") }}
+    {% elif g.user.id == expense.paid_by or (share.is_guest and g.user.id in (owner, expense.created_by)) %}
+      {{ act(url_for('expenses.settle', share_id=share.id), 'Mark as paid') }}
     {% else %}<em class="pill due">unpaid</em>{% endif %}</li>
   {% endfor %}
   </ul>

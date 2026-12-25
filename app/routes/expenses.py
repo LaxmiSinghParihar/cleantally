@@ -14,6 +14,7 @@ bp = Blueprint("expenses", __name__)
 
 
 def read_split(people: list, form) -> tuple[int, list[int], list[str]]:
+    # new_name / new_value pairs are read separately by new_people().
     """Read payer, participants and their typed percent or amount values from the form."""
     chosen = set(form.getlist("participants"))
     ids = [p["id"] for p in people]
@@ -24,6 +25,12 @@ def read_split(people: list, form) -> tuple[int, list[int], list[str]]:
     if paid_by is None:
         raise ValueError("Choose who paid.")
     return paid_by, participants, [form.get(f"value_{i}", "") for i in participants]
+
+
+def new_people(form) -> list[tuple[str, str]]:
+    """Names typed on the bill with their percent or amount; blank rows are ignored."""
+    pairs = zip(form.getlist("new_name"), form.getlist("new_value"))
+    return [(name, value) for name, value in pairs if name.strip() or value.strip()]
 
 
 def back_url(expense) -> str:
@@ -59,7 +66,7 @@ def add(group_id: int) -> Response:
     try:
         paid_by, participants, values = read_split(models.members(group_id), form)
         service.add_expense(g.user, group_id, form.get("description", ""), form.get("amount", ""),
-                            paid_by, form.get("split_type", ""), participants, values)
+                            paid_by, form.get("split_type", ""), participants, values, new_people(form))
         flash("Expense added.", "success")
     except ValueError as error:
         flash(str(error), "error")
@@ -130,18 +137,19 @@ def _share_action(share_id: int, undo: bool) -> Response:
     if not share:
         abort(404)
     group = member_group(share["group_id"]) if share["group_id"] is not None else None
-    user, owner = g.user["id"], bool(group) and group["owner_id"] == g.user["id"]
-    if undo:
-        allowed = user == share["paid_by"] or owner
-    else:
-        allowed = user in (share["user_id"], share["paid_by"]) or (
-            owner and (share["debtor_guest"] or share["payer_guest"]))
+    user = g.user["id"]
+    # The group owner or whoever added the bill acts for people without an account.
+    helper = (share["debtor_guest"] or share["payer_guest"]) and user in (
+        share["created_by"], group["owner_id"] if group else None)
+    allowed = user in (share["user_id"], share["paid_by"]) or helper
+    if undo and group:
+        allowed = allowed or user == group["owner_id"]
     if not allowed:
         abort(403)
     try:
         if not undo:
             service.settle_share(g.user, share)
-            flash("Settled.", "success")
+            flash("Settled. Marked as paid.", "success")
         else:
             if group and not (models.is_member(group["id"], share["user_id"])
                               and models.is_member(group["id"], share["paid_by"])):

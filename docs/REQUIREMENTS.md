@@ -11,10 +11,14 @@
 
 ## Added in 1.1.0
 - The payer, creator or group owner can edit an expense. Once anyone has paid back, only the description can change until that is undone (payer or owner).
-- Each group has an owner who can add people by name. They cannot log in; the payer or owner settles their shares. Ownership passes to the next member when the owner leaves.
+- Each group has an owner. People added by name cannot log in. Ownership passes to the next member when the owner leaves.
 - Invite links (`/join/<code>`) let people join after logging in.
 - A bill link (`/bill/<token>`) is off by default. When on, anyone holding it can read that bill's description, names, amounts and status without logging in. It can be turned off.
-- A person added by name is not merged with an account that later joins.
+
+- Any member can type new names and their shares on a bill. Everyone in the group sees every bill.
+- Joining changes no bill. When joining, a person may claim a typed name as their own, which moves that name's bills to their account; the group is notified. Anyone with the invite can claim any typed name, so share invites only with people you trust.
+- The debtor marks their own share paid; the payer can mark or undo it. The bill's creator or group owner acts for typed names.
+- The group page shows a trip summary.
 
 ## Accounts
 - User ID: 3-20 letters, digits, underscores; case-insensitive; stored lowercase.

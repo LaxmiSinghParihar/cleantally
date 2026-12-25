@@ -1,6 +1,7 @@
 """Add and settle expenses. All money is integer cents."""
 from .. import models
 from ..db import get_db
+from .groups import create_person
 from .notify import notify
 from .splits import format_money, parse_money, split
 
@@ -24,10 +25,17 @@ def _save_shares(expense_id: int, paid_by: int, split_type: str, participants: l
 
 
 def add_expense(actor, group_id: int | None, description: str, amount: str, paid_by: int,
-                split_type: str, participants: list[int], values: list[str]) -> int:
-    """Validate, split the amount into cent shares, store them and notify. Returns the expense id."""
+                split_type: str, participants: list[int], values: list[str],
+                new_people: list[tuple[str, str]] | None = None) -> int:
+    """Validate, split the amount into cent shares, store them and notify. Returns the expense id.
+
+    new_people are (name, percent or amount) pairs typed on the bill; they join the group.
+    """
+    new_people = new_people or []
+    values = [*values, *(value for _, value in new_people)]
     description, total, shares = _validate(description, amount, split_type, values)
-    with get_db():
+    with get_db():  # a rejected name rolls back the whole bill
+        participants = [*participants, *(create_person(group_id, name) for name, _ in new_people)]
         expense_id = models.create_expense(group_id, description, total, paid_by, split_type,
                                            actor["id"])
         _save_shares(expense_id, paid_by, split_type, participants, shares, values)

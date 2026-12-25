@@ -2,6 +2,22 @@
 <h1>{{ group.name }}</h1>
 <div class="actions"><a class="button" href="{{ url_for('groups.settle_up', group_id=group.id) }}">💸 Settle up</a>
 <form method="post" action="{{ url_for('groups.leave', group_id=group.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Leave group</button></form></div>
+{% if expenses %}
+<section class="card"><h2>Trip summary</h2>
+<p>Total spent: <strong>{{ total|money }}</strong> across {{ expenses|length }} bill(s)</p>
+<div class="scroll"><table><tr><th>Person</th><th>Paid</th><th>Their share</th><th>Still open</th></tr>
+{% for p in summary %}<tr><td>{{ p.name }}</td><td>{{ p.paid|money }}</td><td>{{ p.share|money }}</td>
+<td>{% if p.balance > 0 %}gets {{ p.balance|money }}{% elif p.balance < 0 %}owes {{ p.balance|abs|money }}{% else %}✔ clear{% endif %}</td></tr>{% endfor %}
+</table></div></section>
+{% endif %}
+<section class="card"><h2>➕ Add a bill</h2>
+<form method="post" action="{{ url_for('expenses.add', group_id=group.id) }}" class="split"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% include "_split.html" %}
+  {% with people=members, expense=None, shares=None, allow_new=True %}{% include "_people.html" %}{% endwith %}
+  <button class="wide">Add expense</button>
+</form></section>
+<h2>Bills</h2>
+{% include "_expenses.html" %}
 <section class="card"><h2>Invite friends</h2>
 {{ copy_link(url_for('groups.invite', code=group.invite_code, _external=True), 'Join my group') }}
 <p class="small">Invite code: <code>{{ group.invite_code }}</code></p></section>
@@ -10,16 +26,7 @@
 <li><span>{{ m.display_name }} {% if m.is_guest %}<em class="pill">added by name</em>{% else %}(@{{ m.user_id }}){% endif %}{% if m.id == group.owner_id %} <em class="pill">owner</em>{% endif %}</span>
 {% if m.is_guest and g.user.id == group.owner_id %}<form method="post" action="{{ url_for('groups.remove_person', group_id=group.id, person_id=m.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small soft">Remove</button></form>{% endif %}</li>
 {% endfor %}</ul>
-{% if g.user.id == group.owner_id %}
 <form method="post" action="{{ url_for('groups.add_person', group_id=group.id) }}" class="copy"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <input name="name" required maxlength="50" placeholder="Friend's name" aria-label="Friend's name"><button>Add person</button></form>
-<p class="muted small">No account needed. Use this to put their share on a bill.</p>{% endif %}</section>
-<section class="card"><h2>➕ Add a bill</h2>
-<form method="post" action="{{ url_for('expenses.add', group_id=group.id) }}" class="split"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  {% include "_split.html" %}
-  {% with people=members, expense=None, shares=None %}{% include "_people.html" %}{% endwith %}
-  <button class="wide">Add expense</button>
-</form></section>
-<h2>Bills</h2>
-{% include "_expenses.html" %}
+<p class="muted small">No account needed. Use this to put their share on a bill.</p></section>
 {% endblock %}

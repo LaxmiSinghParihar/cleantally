@@ -5,7 +5,7 @@ from flask import (Blueprint, abort, flash, g, redirect, render_template, reques
 from .. import models
 from ..auth import login_required
 from ..services import groups as service
-from ..services.balances import compute_balances, settle_plan
+from ..services.balances import compute_balances, settle_plan, trip_summary
 
 bp = Blueprint("groups", __name__)
 
@@ -41,7 +41,11 @@ def create():
 @bp.post("/groups/join")
 @login_required
 def join():
-    return join_with(request.form.get("code", "").strip())
+    code = request.form.get("code", "").strip().lower()
+    group = models.group_by_code(code)
+    if group and any(m["is_guest"] for m in models.members(group["id"])):
+        return redirect(url_for("groups.invite", code=code))  # ask "are you one of these?"
+    return join_with(code)
 
 
 @bp.route("/groups/<int:group_id>")
@@ -50,8 +54,9 @@ def detail(group_id: int) -> str:
     """Show a group's expenses, with amounts formatted from cents."""
     group = member_group(group_id)
     expenses = [(e, models.shares_for(e["id"])) for e in models.group_expenses(group_id)]
+    total, summary = trip_summary(expenses)
     return render_template("group.html", group=group, members=models.members(group_id),
-                           expenses=expenses)
+                           expenses=expenses, total=total, summary=summary)
 
 
 @bp.route("/join/<code>", methods=["GET", "POST"])
@@ -69,14 +74,15 @@ def invite(code: str):
     if models.is_member(group["id"], g.user["id"]):
         return redirect(url_for("groups.detail", group_id=group["id"]))
     if request.method == "POST":
-        return join_with(code)
-    return render_template("join.html", group=group)
+        return join_with(code, request.form.get("claim", type=int))
+    guests = [m for m in models.members(group["id"]) if m["is_guest"]]
+    return render_template("join.html", group=group, guests=guests)
 
 
-def join_with(code: str):
+def join_with(code: str, claim: int | None = None):
     """Join by code and go to the group."""
     try:
-        group_id = service.join_group(code, g.user["id"])
+        group_id = service.join_group(code, g.user["id"], claim)
     except ValueError as error:
         flash(str(error), "error")
         return redirect(url_for("groups.index"))
@@ -95,7 +101,7 @@ def owned_group(group_id: int):
 @bp.post("/groups/<int:group_id>/people")
 @login_required
 def add_person(group_id: int):
-    owned_group(group_id)
+    member_group(group_id)
     try:
         service.add_person(group_id, request.form.get("name", ""))
         flash("Person added. You can now include them in a bill.", "success")

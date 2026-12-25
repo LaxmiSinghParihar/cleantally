@@ -87,6 +87,13 @@ def members(group_id: int):
                 "WHERE m.group_id = ? ORDER BY m.rowid", group_id)
 
 
+def reassign_person(group_id: int, old: int, new: int) -> None:
+    """Move one person's cent shares and payments in a group to another user."""
+    _run("UPDATE expense_shares SET user_id = ? WHERE user_id = ? AND expense_id IN "
+         "(SELECT id FROM expenses WHERE group_id = ?)", new, old, group_id)
+    _run("UPDATE expenses SET paid_by = ? WHERE paid_by = ? AND group_id = ?", new, old, group_id)
+
+
 # Expenses
 def create_expense(group_id: int | None, description: str, amount_cents: int,
                    paid_by: int, split_type: str, created_by: int) -> int:
@@ -154,7 +161,7 @@ def shares_for(expense_id: int) -> list[sqlite3.Row]:
 
 def share_detail(share_id: int) -> sqlite3.Row | None:
     """One share (integer cents) with its expense details."""
-    return _one("SELECT s.*, e.group_id, e.paid_by, e.description, d.is_guest AS debtor_guest, "
+    return _one("SELECT s.*, e.group_id, e.paid_by, e.created_by, e.description, d.is_guest AS debtor_guest, "
                 "p.is_guest AS payer_guest FROM expense_shares s JOIN expenses e ON e.id = s.expense_id "
                 "JOIN users d ON d.id = s.user_id JOIN users p ON p.id = e.paid_by WHERE s.id = ?",
                 share_id)

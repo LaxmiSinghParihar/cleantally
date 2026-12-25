@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.0] - 2026-12-25
+### Added
+- Any member can add names and shares while adding a bill
+- Trip summary on the group page
+- "I've paid" button; claim a typed name when joining
+
 ## [1.1.0] - 2026-12-25
 ### Added
 - Edit expenses; undo a settled share

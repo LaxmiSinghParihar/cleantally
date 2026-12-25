@@ -13,14 +13,14 @@ HTML pages and form posts; there is no JSON API. Every POST needs `csrf_token`. 
 | GET | `/groups/<id>` | Group page (members only) |
 | POST | `/groups/<id>/leave` | Leave |
 | GET | `/groups/<id>/settle-up` | Balances and payment plan |
-| POST | `/groups/<id>/expenses` | `description`, `amount`, `paid_by`, `split_type`, `participants`, `value_<id>` |
+| POST | `/groups/<id>/expenses` | `description`, `amount`, `paid_by`, `split_type`, `participants`, `value_<id>`, `new_name`, `new_value` |
 | POST | `/shares/<id>/settle` | Settle a share (debtor or payer; owner for added names) |
 | POST | `/shares/<id>/undo` | Reopen a settled share (payer or owner) |
 | GET, POST | `/expenses/<id>/edit` | Edit (payer, creator or owner) |
 | POST | `/expenses/<id>/share` | Turn the bill link on; `stop=1` turns it off |
 | GET | `/bill/<token>` | Public read-only bill |
 | GET, POST | `/join/<code>` | Invite link |
-| POST | `/groups/<id>/people` | Owner adds a person (`name`) |
+| POST | `/groups/<id>/people` | A member adds a person (`name`) |
 | POST | `/groups/<id>/people/<person_id>/remove` | Owner removes an added name |
 | GET | `/help` | Tutorial |
 | GET, POST | `/personal/` | `other`, `description`, `amount`, `paid_by` (`me`/`them`), `split_type`, `value_me`, `value_them` |
