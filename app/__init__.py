@@ -5,6 +5,7 @@ import secrets
 from flask import Flask, abort, request, session
 
 from . import auth, db
+from .routes import groups
 from .services.splits import format_money
 
 
@@ -36,4 +37,5 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.jinja_env.globals["csrf_token"] = _csrf_token
     db.init_app(app)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(groups.bp)
     return app
