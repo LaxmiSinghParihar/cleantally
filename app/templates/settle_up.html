@@ -2,12 +2,12 @@
 <header class="page-head"><div><h1>Settle up</h1><p>{{ group.name }}</p></div>
 <a class="button quiet" href="{{ url_for('groups.detail', group_id=group.id) }}">{{ icon('arrow-left') }} Back to group</a></header>
 {% if plan %}
-<section class="card"><h2>Payments to make</h2><p class="lead">The fewest payments that clear every balance.</p>
+<div class="cols even"><section class="card tint-aqua"><h2>Payments to make</h2><p class="lead">The fewest payments that clear every balance.</p>
 <ul class="list">{% for debtor, creditor, cents in plan %}<li class="pay">{{ avatar(names[debtor]) }}{{ icon('arrow-right') }}{{ avatar(names[creditor]) }}<span>{{ names[debtor] }} pays {{ names[creditor] }} <strong>{{ cents|money }}</strong></span></li>{% endfor %}</ul>
 <p class="muted small" style="margin-top:16px">Once paid, mark the shares on the group page.</p></section>
-<section class="section"><h2>Balances</h2><div class="card"><ul class="list" style="margin:0;border:0">
+<section class="card tint-sun"><h2>Balances</h2><ul class="list" style="margin:0;border:0">
 {% for user, cents in balances.items() %}<li><span>{{ names[user] }} <span class="muted">{{ 'is owed' if cents > 0 else 'owes' }}</span></span><span class="amount">{{ cents|abs|money }}</span></li>{% endfor %}
-</ul></div></section>
+</ul></section></div>
 {% else %}
 <section class="card empty">{{ icon('circle-check') }}<h2>Everyone is settled up</h2><p>There is nothing to pay.</p>
 <a class="button primary" href="{{ url_for('groups.detail', group_id=group.id) }}">Back to group</a></section>

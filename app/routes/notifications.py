@@ -7,6 +7,7 @@ from flask import (Blueprint, abort, flash, g, jsonify, redirect, render_templat
 from .. import models
 from ..auth import login_required
 from ..db import get_db
+from ..services.dashboard import dashboard
 
 bp = Blueprint("notifications", __name__, url_prefix="/notifications")
 
@@ -46,7 +47,8 @@ def index():
             item["link"] = url_for("personal.index")
         day = "Today" if row["created_at"][:10] == now.date().isoformat() else "Earlier"
         sections.setdefault(day, []).append(item)
-    return render_template("notifications.html", sections=sections)
+    return render_template("notifications.html", sections=sections,
+                           money_now=dashboard(g.user["id"]))
 
 
 @bp.route("/latest")

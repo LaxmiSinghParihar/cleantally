@@ -7,13 +7,9 @@
     <div><span class="small">You owe</span><strong class="amount">{{ owes|money }}</strong></div>
   </div>
 </header>
-{% macro create_form() %}
-<form method="post" action="{{ url_for('groups.create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Group name <input name="name" required maxlength="60" placeholder="Goa trip"></label>
-  <button class="primary">Create group</button></form>
-{% endmacro %}
-{% if groups %}
+<div class="cols"><div>
 <h2 class="section-title">Your groups</h2>
+{% if groups %}
 <div class="cards">{% for group in groups %}
   <a class="card group-card" href="{{ url_for('groups.detail', group_id=group.id) }}">
     <span class="expense-head"><span class="tile c{{ group.id % 6 }}">{{ icon('users') }}</span>
@@ -23,12 +19,16 @@
     <span class="stack">{% for name in group.members[:5] %}{{ avatar(name) }}{% endfor %}<span class="muted small">{{ group.members|length }} {{ 'person' if group.members|length == 1 else 'people' }}</span></span>
   </a>{% endfor %}
 </div>
-<details class="section"><summary class="button primary">{{ icon('plus') }} New group</summary><section class="card">{{ create_form() }}</section></details>
 {% else %}
-<section class="card empty"><h2>No groups yet</h2><p>Start one, then add the people you share costs with.</p>
-<details><summary class="button primary">{{ icon('plus') }} New group</summary>{{ create_form() }}</details></section>
+<section class="card empty"><h2>No groups yet</h2><p>Name your first one in the panel beside this.</p></section>
 {% endif %}
-<details class="section"><summary class="button">{{ icon('user-plus') }} Join with an invite code</summary>
-<section class="card"><form method="post" action="{{ url_for('groups.join') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Invite code <input name="code" required></label><button>Join group</button></form></section></details>
+</div><aside>
+<section class="card tint-aqua"><h2>New group</h2>
+<form method="post" action="{{ url_for('groups.create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Group name <input name="name" required maxlength="60" placeholder="Goa trip"></label>
+  <button class="primary">{{ icon('plus') }} Create group</button></form></section>
+<section class="card tint-peach"><h2>Join a group</h2>
+<form method="post" action="{{ url_for('groups.join') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Invite code <input name="code" required></label><button>{{ icon('user-plus') }} Join group</button></form></section>
+</aside></div>
 {% endblock %}

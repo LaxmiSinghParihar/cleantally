@@ -15,4 +15,4 @@ def dashboard(user: int) -> dict:
     return {"to_pay": to_pay, "to_get": to_get, "groups": groups, "spending": spending,
             "owe": sum(r["share_cents"] for r in to_pay),
             "owed": sum(r["share_cents"] for r in to_get),
-            "recent": models.notifications_for(user)[:5]}
+            "recent": models.notifications_for(user)[:8]}

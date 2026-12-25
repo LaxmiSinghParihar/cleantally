@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.0] - 2026-12-25
+### Changed
+- Tropical jade palette for light and dark modes
+- Wider, denser two-column layouts
+
 ## [1.6.0] - 2026-12-25
 ### Added
 - Home dashboard (click the logo): balances, payments due, spending by group, activity

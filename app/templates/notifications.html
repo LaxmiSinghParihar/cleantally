@@ -2,6 +2,7 @@
 <header class="page-head"><div><h1>Notifications</h1><p>({{ unread }} unread)</p></div>
 <div class="actions"><button type="button" data-alerts hidden>{{ icon('bell') }} <span>Turn on pop-up alerts</span></button>
 {% if unread %}<form method="post" action="{{ url_for('notifications.read_all') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>{{ icon('check') }} Mark all as read</button></form>{% endif %}</div></header>
+<div class="cols"><div>
 {% for day, items in sections.items() %}
 <h2 class="section-title day">{{ day }}</h2>
 <ul class="feed">{% for n in items %}
@@ -15,4 +16,8 @@
 <section class="card empty">{{ icon('bell') }}<h2>Nothing new</h2><p>Payments, expenses and group updates will appear here.</p>
 <a class="button primary" href="{{ url_for('groups.group_list') }}">Go to groups</a></section>
 {% endfor %}
+</div><aside>
+<section class="card tint-peach"><h2>You owe</h2><p class="metric">{{ money_now.owe|money }}</p><h2>You are owed</h2><p class="metric">{{ money_now.owed|money }}</p>
+<a class="button primary wide" href="{{ url_for('groups.index') }}">Open dashboard</a></section>
+</aside></div>
 {% endblock %}

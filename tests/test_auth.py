@@ -6,7 +6,7 @@ from app import models
 def test_signup_and_login_case_insensitive(app):
     client = app.test_client()
     assert b"Account created" in signup(client, "Alice_1", email="a@example.com").data
-    assert b"Logout" in login(client, "ALICE_1").data
+    assert b"Your money with friends" in login(client, "ALICE_1").data  # lands on Home
     with app.app_context():
         user = models.user_by_user_id("alice_1")
     assert "password123" not in user["password_hash"]

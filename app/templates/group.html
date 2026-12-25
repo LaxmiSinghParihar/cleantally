@@ -10,6 +10,7 @@
 </form>
 {% endmacro %}
 
+<div class="cols"><div>
 {% if expenses %}
 <section class="card">
 <div class="banner"><p class="small">Total spent</p><p class="metric">{{ total|money }}</p></div>
@@ -25,6 +26,7 @@
 <details><summary class="button primary">{{ icon('plus') }} Add expense</summary><div style="text-align:left">{{ composer() }}</div></details></section>
 {% endif %}
 
+</div><aside>
 <section class="section"><h2>People</h2>
 <div class="card">
 <ul class="list">{% for m in members %}
@@ -42,4 +44,5 @@
 <p class="small muted" style="margin-top:16px">Or share the code <code>{{ group.invite_code }}</code></p></div></section>
 
 <form method="post" action="{{ url_for('groups.leave', group_id=group.id) }}" class="section"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="quiet">{{ icon('log-out') }} Leave group</button></form>
+</aside></div>
 {% endblock %}
